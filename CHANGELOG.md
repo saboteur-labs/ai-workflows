@@ -14,6 +14,15 @@ bottom, and open a new empty `[Unreleased]` block above it.
 
 ### Changed
 
+- `pipeline/agents/saboteur-feature-orchestrator.md` — the full test/build of
+  an integrated wave or a serial run, a serial run's per-commit re-checks, and
+  every smoke run in the main checkout, never in an agent worktree. Measured
+  in getwrite (2026-11-23, 2026-11-29): `next build` fails in its git
+  worktrees with Turbopack's "Symlink [project]/frontend/node_modules is
+  invalid, it points out of the filesystem root", with the sandbox on and off,
+  while the main checkout builds; its worktrees get `node_modules` only as
+  symlinks into the main checkout, and its `pnpm smoke:sharing` smoke runs
+  `next build`. The cause of the worktree failure is not established
 - `pipeline/agents/saboteur-feature-orchestrator.md` — runs stretches of
   single-lane waves (up to 4 tasks) as one serial run in one implementor,
   instead of one spawn, integration and suite run per task. Never sleeps or
