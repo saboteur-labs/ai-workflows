@@ -135,15 +135,17 @@ run per task — roughly half the time of a typical task. Run them in one pass:
    exactly as for a single task, running the clause checks on the final tree.
    Confirm each commit touches only that task's declared `Files`
    (`git show --stat <sha>`) and carries its `Task-Id: <id>` trailer.
-3. Run the feature's full test/build once on the final tree.
+3. Run the feature's full test/build once on the final tree, in the main
+   checkout with the run's last commit checked out — never in the agent
+   worktree, for the same reason as when integrating a wave.
 4. All checks pass and the suite is green -> fast-forward the feature branch to
    the run's last commit. No cherry-pick is needed: the worktree started from
    the feature branch head and nothing else landed meanwhile.
 5. Any check fails -> find the first failing task by checking out each commit
-   in turn in the worktree and re-running that task's checks. Fast-forward only
-   to the commit before it, then HALT and report as for a failed lane. If the
-   implementor stopped early, publish the tasks it finished that pass their
-   checks, then HALT.
+   in turn in the main checkout and re-running that task's checks.
+   Fast-forward only to the commit before it, then HALT and report as for a
+   failed lane. If the implementor stopped early, publish the tasks it finished
+   that pass their checks, then HALT.
 
 The guarantee is unchanged: nothing reaches the feature branch until its
 `done_when` has been checked and the suite is green on the combined result.
@@ -160,9 +162,11 @@ Once every lane has finished or stopped:
 2. If a cherry-pick conflicts, HALT. You have no Edit or Write tool and cannot
    resolve it. Report the conflicting task ids and files; a conflict here means
    the task list under-declared `Files`, which is a task-list repair.
-3. Run the feature's full test/build **once** on the integrated result. Each
-   implementor only proved its task green in isolation, against a tree missing
-   its siblings' changes — this is the only check that the combination works.
+3. Run the feature's full test/build **once** on the integrated result, in the
+   main checkout — never in an agent worktree, because a project's build may
+   not work in one. Each implementor only proved its task green in isolation,
+   against a tree missing its siblings' changes — this is the only check that
+   the combination works.
 4. Green -> fast-forward the feature branch to the integration branch. The whole
    wave lands at once, but as one addressable commit per task.
    Red -> do NOT publish. HALT, leaving the integration branch in place for
@@ -173,8 +177,10 @@ Once every lane has finished or stopped:
 
 ## Smoke after the last wave
 
-If the lead passed smoke commands, run each one once on the feature branch
-after the **last** wave or serial run publishes. Green -> report it. Red ->
+If the lead passed smoke commands, run each one once on the feature branch,
+in the main checkout, after the **last** wave or serial run publishes. Never
+run a smoke in an agent worktree: a project's build may not work in one, and
+the failure would read as a feature defect. Green -> report it. Red ->
 HALT as for a red integration: the tasks stay published, and report the
 failing output and which tasks cite that surface. A smoke can outlast the
 180-second Bash limit for subagents; if it is moved to the background, wait
