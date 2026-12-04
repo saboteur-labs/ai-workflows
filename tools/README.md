@@ -155,7 +155,7 @@ CI check suite so failures are caught before they reach GitHub.
 | `atomicity`    | Yes           | CHANGELOG + README index tables updated when content changes; a skill declaring `audience: repo` routes to `CHANGELOG-repo-tools.md` |
 | `links`        | Yes           | All internal markdown links resolve to real files                     |
 | `placeholders` | Yes           | No `{{PLACEHOLDERS}}` outside code fences, no stray stub markers      |
-| `outputs`      | Yes           | Each schema in `schemas/` agrees with the format authored in the prompt or skill it governs |
+| `outputs`      | Yes           | The schema engine's tests pass, and each schema in `schemas/` agrees with the format authored in the prompt or skill it governs |
 | `freshness`    | No (warns)    | `review-by` dates not expired or expiring within 30 days              |
 
 Exit codes: `0` = all blocking checks passed, `1` = blocking failure,
@@ -186,6 +186,8 @@ need to call these directly.
 | `lib/check_outputs.sh`      | Shell    | Wrapper around the schema engine for `validate.sh` and CI       |
 | `lib/check_ladder.sh`       | Shell    | Asserts every in-repo copy of the saboteur-ship ladder agrees   |
 | `lib/check-outputs.js`      | Node.js  | Schema engine: drift check, document validation, derived JSON   |
+| `lib/next-id.js`            | Node.js  | Next free ID of a kind (FR, US, OQ, D, FU, TD, RM, AMD, ADR), from the tree and git history |
+| `lib/*.test.js`             | Node.js  | Tests for `check-outputs.js` and `next-id.js`, run by `check_outputs.sh` |
 | `lib/chunk_file.py`         | Python   | Token-accurate chunking using tiktoken (stub)                   |
 | `lib/fetch_prompt.js`       | Node.js  | Frontmatter parsing and remote fetch (stub)                     |
 
@@ -209,6 +211,25 @@ task graph that `saboteur-feature-orchestrator` executes from:
 
 None of these affect the exit code. A task list that validates still validates.
 The JSON is written in full whether stdout is a terminal, a file or a pipe.
+
+### Next free ID
+
+The Saboteur document structure numbers requirements, questions and register
+entries across the whole product and never reuses a number. Closed register
+entries are removed, so the next free number is one above the highest used in
+the working tree or in git history:
+
+```sh
+node tools/lib/next-id.js FR                      # next free FR number in this repo
+node tools/lib/next-id.js D --count 3             # three consecutive free defect numbers
+node tools/lib/next-id.js OQ --repo ../getwrite   # another repository
+```
+
+It counts tracked and untracked files (not ignored ones), every added or removed
+line in `git log --all -p`, and for `AMD` and `ADR` the leading number of file
+names in `specs/amendments/` and `specs/adrs/`. A stray match can only leave a
+gap, never reuse a number. Measured on GetWrite (4,054 commits, 2026-12-03): 1.4
+to 2.6 seconds per kind.
 
 ---
 

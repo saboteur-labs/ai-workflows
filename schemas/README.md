@@ -33,6 +33,10 @@ node tools/lib/check-outputs.js --doc specs/features/csv-export/tasks.md --schem
 # Does the feature breakdown cover every requirement in the spec?
 node tools/lib/check-outputs.js --doc features.md --schema sab.features/1 --against specs/product/app.md
 
+# Coverage across several documents, for a schema that declares `coverage:`
+node tools/lib/check-outputs.js --doc planning/index.md --schema <id> \
+  --against specs/product.md specs/features/*/*.requirements.md specs/amendments/*.md
+
 # Parsed structure for an agent to consume (ordering, dependencies, done conditions)
 node tools/lib/check-outputs.js --doc tasks.md --schema sab.tasks/1 --json
 
@@ -71,7 +75,18 @@ skill: skills/coding/implement-feature/SKILL.md
 format-section: ## Deferred work
 ```
 
-Declare one or the other, never both. A skill has no `## Prompt` block, so
+A skill that carries the formats of several documents declares them all,
+each schema naming its own section:
+
+```
+# in the skill's frontmatter, under metadata:
+output-schemas: sab.questions/1, sab.follow-ups/1
+```
+
+A source declares `output-schema:` or `output-schemas:`, never both. Each schema
+it lists must exist, and each schema naming the source must be in its list.
+
+Declare `prompt:` or `skill:`, never both. A skill has no `## Prompt` block, so
 `format-section` names the section whose fenced block holds the authored format
 — that block is what the drift check reads. The reciprocal `output-schema:` goes
 under the skill's `metadata:` key, where the Agent Skills spec puts frontmatter
@@ -121,6 +136,33 @@ List options: `min` / `max` cardinality, `id:PREFIX-{n:int}` for stable IDs,
 `match:<regex>` the entry text must satisfy, `empty-literal:<text>` for the
 sanctioned "nothing here" phrasing (e.g. `None identified.`).
 
+`|` separates attributes, so a pipe inside one is written `\|`:
+`match:\b(MUST\|SHOULD\|MAY)\b`. The `/1` schemas wrote that pattern
+unescaped; it parses as `match:\b(MUST`, an invalid regex, and the check is
+skipped. They are kept as they are so documents already written under them
+validate the same way; new schemas escape the pipe.
+
+`match:` applies only to entries with an ID. Two options apply to every entry,
+and also to item fields and section bullets:
+
+- `tag:decision` requires the decision tag of the Saboteur document
+  structure: `(Gate n, YYYY-MM-DD)`, `(Checkpoint n, YYYY-MM-DD)` or
+  `(Owner, YYYY-MM-DD)`. The pattern is named in the engine rather than
+  written in each schema, so it has one home.
+- `forbid:MUST,SHOULD,MAY,FR-` rejects each listed word, matched whole and
+  case-sensitively. An item ending in `-` is an ID prefix and matches only
+  before digits (`FR-` matches `FR-12`, not `FR-mode`).
+
+```
+section Decisions | required
+  heading: ## Decisions
+  list: bullet | min:0 | tag:decision
+
+item Roadmap entry | min:0
+  heading: ### RM-{id:int}: {title:text}
+  field: Direction | required | text | forbid:MUST,SHOULD,MAY,FR-,US-
+```
+
 Bullet option `eq:count(Item)` asserts a stated total matches what the document
 actually contains — this is what catches a summary that says four tasks over a
 list of two.
@@ -139,6 +181,27 @@ graph
 
 `resolves: FR.blocked -> OQ.id` matches `[BLOCKED: OQ-N]` markers instead of
 plain references.
+
+### `coverage` — ownership across documents
+
+```
+coverage: Feature.Owns       # the item field that claims ownership
+coverage-ids: FR,US          # the ID kinds it claims (default: FR)
+```
+
+Header lines, beside `schema:`. With them, `--against` takes several files, and
+the check runs across all of them:
+
+- **Defined:** every ID of a covered kind in the `--against` files.
+- **Retired:** every ID named after `Supersedes` on a line of those files.
+- Every defined, unretired ID is owned by exactly one entry. No entry owns a
+  retired ID or one no file defines. A range (`FR-1–FR-9`) is an error; IDs
+  are listed one by one.
+
+IDs keep their kind, so `US-48` and `FR-48` are different. (`partition`
+compares bare numbers, so it cannot check a field that mixes kinds.) A schema
+without `coverage:` keeps the one-file check: every `FR` in the spec claimed
+through a field named like `Requirements covered`.
 
 ## Versioning
 

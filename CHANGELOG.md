@@ -12,7 +12,27 @@ bottom, and open a new empty `[Unreleased]` block above it.
 
 ## [Unreleased]
 
+### Added
+
+- `tools/lib/next-id.js` — prints the next free ID of a kind (`FR`, `US`,
+  `OQ`, `D`, `FU`, `TD`, `RM`, `AMD`, `ADR`) for a repository, from its working
+  tree and git history, so a writer never guesses one. Measured on GetWrite
+  (4,054 commits, 2026-12-03): 1.4 to 2.6 seconds per kind
+- `tools/lib/check-outputs.js` — schema options for the Saboteur document
+  structure: `output-schemas:` lets one skill source several schemas;
+  `tag:decision` checks decision tags; `forbid:` rejects listed words or ID
+  prefixes; `coverage:` checks ownership across several `--against`
+  documents with typed IDs and `Supersedes` retirement; `\|` escapes a pipe
+  inside an attribute. `--against` takes every argument up to the next flag.
+  The `/1` schemas validate exactly as before (compared on 24 documents from
+  four repositories, including `--json`)
+- `tools/lib/check-outputs.test.js`, `tools/lib/next-id.test.js` — `node:test`
+  tests for the above
+
 ### Changed
+
+- `tools/lib/check_outputs.sh` runs the schema engine's tests before the drift
+  check, so CI runs them
 
 - `pipeline/agents/saboteur-feature-orchestrator.md` — the full test/build of
   an integrated wave or a serial run, a serial run's per-commit re-checks, and
