@@ -29,6 +29,10 @@ if ! command -v node >/dev/null 2>&1; then
   exit 1
 fi
 
+# The schema engine's own tests run first, so a broken rule fails here rather
+# than in a pipeline run that relies on it.
+node --test tools/lib/check-outputs.test.js tools/lib/next-id.test.js
+
 # --changed-only is accepted for interface parity with the other checks. The
 # schema set is small and interdependent (cross-document reference integrity),
 # so it is always checked as a whole.

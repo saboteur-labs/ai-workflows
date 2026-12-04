@@ -32,7 +32,13 @@
  *   node tools/lib/check-outputs.js --doc tasks.md --schema sab.tasks/1 --json
  *   node tools/lib/check-outputs.js --doc features.md --schema sab.features/1 \
  *        --against specs/product/x.md
+ *   node tools/lib/check-outputs.js --doc planning/index.md --schema <id> \
+ *        --against specs/product.md specs/features/a/a.requirements.md ...
  *   node tools/lib/check-outputs.js --list
+ *
+ * `--against` takes every argument after it up to the next `--` flag. A schema
+ * that declares `coverage:` checks ownership across all of them; any other
+ * schema takes exactly one.
  *
  * Exit codes: 0 = pass, 1 = fail (blocking), 2 = warn only.
  */
@@ -43,9 +49,17 @@ const fs = require('fs');
 const path = require('path');
 
 const REPO_ROOT = path.join(__dirname, '..', '..');
-const PROMPTS_DIR = path.join(REPO_ROOT, 'prompts');
-const SKILLS_DIR = path.join(REPO_ROOT, 'skills');
-const SCHEMAS_DIR = path.join(REPO_ROOT, 'schemas');
+
+// Named patterns for the `tag:` option. A pattern lives here once rather than
+// in every schema that needs it. `decision` is the one decision tag form of the
+// Saboteur document structure: (Gate n, YYYY-MM-DD), (Checkpoint n, …) or
+// (Owner, …).
+const NAMED_TAGS = {
+  decision: {
+    re: /\((Gate \d+|Checkpoint \d+|Owner), \d{4}-\d{2}-\d{2}\)/,
+    expect: '(Gate n, YYYY-MM-DD), (Checkpoint n, YYYY-MM-DD) or (Owner, YYYY-MM-DD)',
+  },
+};
 
 // ── Output helpers ───────────────────────────────────────────────────────────
 
@@ -74,8 +88,16 @@ function extractCodeBlock(body, heading) {
 }
 
 // `Label | required | type | extra:...` → { label, required, type, opts }
+// A literal pipe inside an attribute is written `\|`, so a pattern such as
+// `match:\b(MUST\|SHOULD\|MAY)\b` survives the split. An unescaped `|` always
+// separates attributes: the /1 schemas wrote such a pattern unescaped, and it
+// parsed as `match:\b(MUST` plus two stray flags.
+function splitAttrs(raw) {
+  return raw.split(/(?<!\\)\|/).map((s) => s.replace(/\\\|/g, '|').trim()).filter(Boolean);
+}
+
 function parseAttrs(raw) {
-  const parts = raw.split('|').map((s) => s.trim()).filter(Boolean);
+  const parts = splitAttrs(raw);
   const label = parts.shift();
   const attrs = { label, required: true, type: 'text', opts: {} };
   for (const p of parts) {
@@ -142,6 +164,11 @@ function parseSchema(text) {
       if ((m = line.match(/^skill:\s*(.+)$/))) { schema.skill = m[1].trim(); continue; }
       if ((m = line.match(/^format-section:\s*(.+)$/))) { schema.formatSection = m[1].trim(); continue; }
       if ((m = line.match(/^output-path:\s*(.+)$/))) { schema.outputPath = m[1].trim(); continue; }
+      if ((m = line.match(/^coverage:\s*(.+)$/))) { schema.coverage = m[1].trim(); continue; }
+      if ((m = line.match(/^coverage-ids:\s*(.+)$/))) {
+        schema.coverageIds = m[1].split(',').map((k) => k.trim()).filter(Boolean);
+        continue;
+      }
       if ((m = line.match(/^item\s+(.+)$/))) {
         const a = parseAttrs(m[1]);
         cur = { name: a.label, min: a.opts.min ? Number(a.opts.min) : 0, heading: null, fields: [] };
@@ -192,16 +219,34 @@ function parseSchema(text) {
 // The link is declared twice on purpose — `prompt:`/`skill:` in the schema and
 // `output-schema:` in the source's frontmatter — so a broken or half-renamed
 // pairing is caught rather than silently skipping validation.
-function loadSchemas() {
+// A source declares the schema it produces as `output-schema: <id>`, or, for a
+// skill that carries several formats, `output-schemas: <id>, <id>`. Prompts keep
+// it at the top level; skills indent it under `metadata:`.
+function declaredSchemaIds(content, { indented }) {
+  const lead = indented ? '^\\s*' : '^';
+  const single = content.match(new RegExp(`${lead}output-schema:\\s*(.+)$`, 'm'));
+  const multi = content.match(new RegExp(`${lead}output-schemas:\\s*(.+)$`, 'm'));
+  return {
+    both: Boolean(single && multi),
+    ids: multi
+      ? multi[1].split(',').map((s) => s.trim()).filter(Boolean)
+      : single ? [single[1].trim()] : [],
+  };
+}
+
+function loadSchemas(root = REPO_ROOT) {
   const out = [];
   const linkErrors = [];
+  const schemasDir = path.join(root, 'schemas');
+  const promptsDir = path.join(root, 'prompts');
+  const skillsDir = path.join(root, 'skills');
 
-  if (!fs.existsSync(SCHEMAS_DIR)) return { entries: out, linkErrors };
+  if (!fs.existsSync(schemasDir)) return { entries: out, linkErrors };
 
-  for (const file of fs.readdirSync(SCHEMAS_DIR).sort()) {
+  for (const file of fs.readdirSync(schemasDir).sort()) {
     if (!file.endsWith('.schema')) continue;
-    const full = path.join(SCHEMAS_DIR, file);
-    const rel = path.relative(REPO_ROOT, full);
+    const full = path.join(schemasDir, file);
+    const rel = path.relative(root, full);
     const schema = parseSchema(fs.readFileSync(full, 'utf8'));
 
     if (!schema.id) { linkErrors.push(`${rel}: no "schema:" id declared`); continue; }
@@ -216,7 +261,7 @@ function loadSchemas() {
     const sourcePath = schema.prompt || schema.skill;
     if (!sourcePath) { linkErrors.push(`${rel}: no "prompt:" or "skill:" path declared`); continue; }
 
-    const sourceFull = path.join(REPO_ROOT, sourcePath);
+    const sourceFull = path.join(root, sourcePath);
     if (!fs.existsSync(sourceFull)) {
       linkErrors.push(
         `${rel}: declares ${schema.prompt ? 'prompt' : 'skill'} "${sourcePath}", which does not exist`
@@ -234,12 +279,14 @@ function loadSchemas() {
     const content = fs.readFileSync(sourceFull, 'utf8');
     // Skills keep non-spec frontmatter under `metadata:`, so the reciprocal
     // declaration is indented there where a prompt's sits at the top level.
-    const declared = (content.match(/^\s*output-schema:\s*(.+)$/m) || [])[1];
-    if (!declared) {
+    const declared = declaredSchemaIds(content, { indented: true });
+    if (declared.both) {
+      linkErrors.push(`${sourcePath}: declares both "output-schema:" and "output-schemas:" — use one`);
+    } else if (!declared.ids.length) {
       linkErrors.push(`${sourcePath}: missing "output-schema: ${schema.id}" in frontmatter`);
-    } else if (declared.trim() !== schema.id) {
+    } else if (!declared.ids.includes(schema.id)) {
       linkErrors.push(
-        `${sourcePath}: frontmatter says "output-schema: ${declared.trim()}" but ${rel} claims "${schema.id}"`
+        `${sourcePath}: frontmatter declares "${declared.ids.join(', ')}" but ${rel} claims "${schema.id}"`
       );
     }
 
@@ -264,26 +311,29 @@ function loadSchemas() {
   }
 
   // A prompt that declares a schema which no file provides is unvalidated.
-  for (const category of fs.readdirSync(PROMPTS_DIR).sort()) {
-    const dir = path.join(PROMPTS_DIR, category);
-    if (!fs.statSync(dir).isDirectory()) continue;
-    for (const file of fs.readdirSync(dir).sort()) {
-      if (!file.endsWith('.md')) continue;
-      const rel = path.join('prompts', category, file);
-      const declared = (fs.readFileSync(path.join(dir, file), 'utf8').match(/^output-schema:\s*(.+)$/m) || [])[1];
-      if (declared && !out.some((e) => e.schema.id === declared.trim())) {
-        linkErrors.push(`${rel}: declares output-schema "${declared.trim()}" but no schemas/*.schema provides it`);
+  const unprovided = (rel, ids) => {
+    for (const id of ids) {
+      if (!out.some((e) => e.schema.id === id)) {
+        linkErrors.push(`${rel}: declares output-schema "${id}" but no schemas/*.schema provides it`);
+      }
+    }
+  };
+  if (fs.existsSync(promptsDir)) {
+    for (const category of fs.readdirSync(promptsDir).sort()) {
+      const dir = path.join(promptsDir, category);
+      if (!fs.statSync(dir).isDirectory()) continue;
+      for (const file of fs.readdirSync(dir).sort()) {
+        if (!file.endsWith('.md')) continue;
+        const rel = path.join('prompts', category, file);
+        unprovided(rel, declaredSchemaIds(fs.readFileSync(path.join(dir, file), 'utf8'), { indented: false }).ids);
       }
     }
   }
 
   // The same check for skills, which nest deeper than one category level.
-  for (const full of findSkillFiles(SKILLS_DIR)) {
-    const rel = path.relative(REPO_ROOT, full);
-    const declared = (fs.readFileSync(full, 'utf8').match(/^\s*output-schema:\s*(.+)$/m) || [])[1];
-    if (declared && !out.some((e) => e.schema.id === declared.trim())) {
-      linkErrors.push(`${rel}: declares output-schema "${declared.trim()}" but no schemas/*.schema provides it`);
-    }
+  for (const full of findSkillFiles(skillsDir)) {
+    const rel = path.relative(root, full);
+    unprovided(rel, declaredSchemaIds(fs.readFileSync(full, 'utf8'), { indented: true }).ids);
   }
 
   return { entries: out, linkErrors };
@@ -567,6 +617,38 @@ function parseRefs(value) {
   return ids;
 }
 
+// `forbid:MUST,SHOULD,MAY,FR-` — each item matched as a whole word,
+// case-sensitive; an item ending in `-` is an ID prefix and matches only when
+// digits follow (`FR-` matches `FR-12`, not `FR-mode`).
+function forbiddenHits(text, spec) {
+  const hits = [];
+  for (const word of String(spec).split(',').map((w) => w.trim()).filter(Boolean)) {
+    const re = word.endsWith('-')
+      ? new RegExp(`\\b${escapeRe(word)}\\d+\\b`)
+      : new RegExp(`(?<![\\w-])${escapeRe(word)}(?![\\w-])`);
+    const m = re.exec(text || '');
+    if (m) hits.push(m[0]);
+  }
+  return hits;
+}
+
+// Applies the value-level options shared by item fields, section bullets and
+// list entries: `tag:<name>` and `forbid:<words>`.
+function checkValue(where, val, opts, errors) {
+  if (opts.tag) {
+    const tag = NAMED_TAGS[opts.tag];
+    if (!tag) errors.push(`${where}: unknown tag "${opts.tag}" in schema`);
+    else if (!tag.re.test(val || '')) {
+      errors.push(`${where}: no ${opts.tag} tag; expected ${tag.expect}: "${truncate(val)}"`);
+    }
+  }
+  if (opts.forbid) {
+    for (const hit of forbiddenHits(val, opts.forbid)) {
+      errors.push(`${where}: contains "${hit}", which this field may not use: "${truncate(val)}"`);
+    }
+  }
+}
+
 function validateDocument(doc, schema, opts = {}) {
   const errors = [];
   const warnings = [];
@@ -604,6 +686,7 @@ function validateDocument(doc, schema, opts = {}) {
         if (/^\[.+\]$/.test(val) && !/\[[ xX]\]/.test(val)) {
           warnings.push(`${label}: field "${f.label}" looks like an unfilled template value: ${val}`);
         }
+        if (val) checkValue(`${label}: field "${f.label}"`, val, f.opts || {}, errors);
       }
     }
   }
@@ -635,6 +718,7 @@ function validateDocument(doc, schema, opts = {}) {
       if (b.required && !val) {
         errors.push(`section "${sec.name}": bullet "${b.label}" is empty`);
       }
+      if (val) checkValue(`section "${sec.name}": bullet "${b.label}"`, val, b.opts || {}, errors);
       if (b.type === 'int' && !/^\d+$/.test(val.trim())) {
         errors.push(`section "${sec.name}": bullet "${b.label}" should be an integer, got "${val}"`);
       }
@@ -692,6 +776,14 @@ function validateDocument(doc, schema, opts = {}) {
           }
         }
       }
+      // Unlike `match:`, these apply to every entry, with or without an ID:
+      // Decisions entries carry none.
+      if (sec.list.opts.tag || sec.list.opts.forbid) {
+        for (const e of list) {
+          const which = e.id != null ? `${prefixOf(sec)}-${e.id}` : `"${truncate(e.text, 30)}"`;
+          checkValue(`section "${sec.name}": entry ${which}`, e.text, sec.list.opts, errors);
+        }
+      }
     }
   }
 
@@ -713,10 +805,17 @@ function validateDocument(doc, schema, opts = {}) {
     }
   }
 
-  // Cross-document: every requirement in the source spec must be covered exactly
-  // once. Only runs when --against supplies the spec.
-  if (opts.against) {
-    crossCheck(doc, schema, opts.against, errors, warnings);
+  // Cross-document: every requirement in the source documents must be covered
+  // exactly once. Only runs when --against supplies them.
+  const against = [].concat(opts.against || []);
+  if (against.length && schema.coverage) {
+    coverageCheck(doc, schema, against, errors, warnings);
+  } else if (against.length > 1) {
+    errors.push(
+      `${schema.id} declares no "coverage:", so it takes one --against file, not ${against.length}`
+    );
+  } else if (against.length) {
+    crossCheck(doc, schema, against[0], errors, warnings);
   }
 
   return { errors, warnings };
@@ -918,6 +1017,96 @@ function crossCheck(doc, schema, againstPath, errors, warnings) {
   }
 }
 
+// IDs with their kind kept (`FR-48`, `US-48`), unlike parseRefs, which drops
+// the prefix and so cannot tell a requirement from a user story. A range
+// (`FR-1–FR-9`, `FR-1-9`, `FR-1..9`, `FR-1 to FR-9`) is reported, never
+// expanded: the structure lists IDs one by one.
+function parseTypedRefs(value, kinds) {
+  const alt = kinds.map(escapeRe).join('|');
+  const ranges = [];
+  const rangeRe = new RegExp(`\\b(?:${alt})-\\d+\\s*(?:[–—-]|\\.\\.|\\bto\\b)\\s*(?:(?:${alt})-)?\\d+\\b`, 'g');
+  let m;
+  while ((m = rangeRe.exec(value || '')) !== null) ranges.push(m[0]);
+  const ids = [];
+  const idRe = new RegExp(`\\b(${alt})-(\\d+)\\b`, 'g');
+  while ((m = idRe.exec(value || '')) !== null) ids.push(`${m[1]}-${Number(m[2])}`);
+  return { ids, ranges };
+}
+
+// Ownership across several documents, for a schema that declares
+// `coverage: Holder.Field` (and optionally `coverage-ids: FR,US`).
+//
+// Defined: every ID of a covered kind in the --against files. Retired: every ID
+// named after `Supersedes` on a line of those files. Every defined, unretired ID
+// is owned by exactly one entry; no entry owns a retired ID or one that no file
+// defines. Counting a merely mentioned ID as defined errs towards a "not
+// covered" error a person reads, never towards a requirement silently dropped.
+function coverageCheck(doc, schema, againstPaths, errors, warnings) {
+  const kinds = schema.coverageIds && schema.coverageIds.length ? schema.coverageIds : ['FR'];
+  const [holder, ...rest] = schema.coverage.split('.');
+  const field = rest.join('.');
+  const item = schema.items.find((i) => i.name === holder);
+  if (!item || !field) {
+    errors.push(`${schema.id}: "coverage: ${schema.coverage}" names no item field in this schema`);
+    return;
+  }
+
+  const defined = new Set();
+  const retired = new Set();
+  for (const p of againstPaths) {
+    if (!fs.existsSync(p)) {
+      warnings.push(`--against file not found: ${p}`);
+      continue;
+    }
+    for (const line of fs.readFileSync(p, 'utf8').split('\n')) {
+      for (const id of parseTypedRefs(line, kinds).ids) defined.add(id);
+      const sm = line.match(/\bSupersedes\b(.*)$/);
+      if (sm) for (const id of parseTypedRefs(sm[1], kinds).ids) retired.add(id);
+    }
+  }
+  if (!defined.size) {
+    warnings.push(`no ${kinds.join('/')} IDs found in the --against files; skipping coverage check`);
+    return;
+  }
+
+  const labelField = item.heading.fields[0] && item.heading.fields[0].name;
+  const owner = new Map();
+  for (const inst of doc.items[holder] || []) {
+    const label = `${holder} ${inst.id != null ? inst.id : inst[labelField]}`;
+    const { ids, ranges } = parseTypedRefs(inst._fields[field], kinds);
+    for (const r of ranges) {
+      errors.push(`${label}: "${field}" lists a range (${r}); list each ID`);
+    }
+    for (const id of ids) {
+      if (retired.has(id)) {
+        errors.push(`${label} owns ${id}, which a Supersedes line retires`);
+      } else if (!defined.has(id)) {
+        errors.push(`${label} owns ${id}, which no --against file defines`);
+      }
+      if (owner.has(id)) {
+        errors.push(`${id} is owned by both ${owner.get(id)} and ${label}; each has exactly one owner`);
+      } else {
+        owner.set(id, label);
+      }
+    }
+  }
+
+  const sortKey = (id) => {
+    const [k, n] = id.split('-');
+    return [kinds.indexOf(k), Number(n)];
+  };
+  const missing = [...defined]
+    .filter((id) => !retired.has(id) && !owner.has(id))
+    .sort((a, b) => {
+      const [ka, na] = sortKey(a);
+      const [kb, nb] = sortKey(b);
+      return ka - kb || na - nb;
+    });
+  if (missing.length) {
+    errors.push(`not owned by any ${holder}: ${missing.join(', ')}`);
+  }
+}
+
 // ── Derived JSON ─────────────────────────────────────────────────────────────
 
 function deriveJson(doc, schema, sourcePath) {
@@ -1110,8 +1299,8 @@ function deriveJson(doc, schema, sourcePath) {
 
 // ── CLI ──────────────────────────────────────────────────────────────────────
 
-function main(argv) {
-  const args = {};
+function parseArgs(argv) {
+  const args = { against: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--prompts') args.prompts = true;
@@ -1120,9 +1309,17 @@ function main(argv) {
     else if (a === '--quiet') args.quiet = true;
     else if (a === '--doc') args.doc = argv[++i];
     else if (a === '--schema') args.schemaId = argv[++i];
-    else if (a === '--against') args.against = argv[++i];
+    else if (a === '--against') {
+      // Every argument up to the next flag, so a shell glob works.
+      while (i + 1 < argv.length && !argv[i + 1].startsWith('--')) args.against.push(argv[++i]);
+    }
     else if (a === '--help' || a === '-h') args.help = true;
   }
+  return args;
+}
+
+function main(argv) {
+  const args = parseArgs(argv);
 
   if (args.help || (!args.prompts && !args.doc && !args.list)) {
     const header = fs.readFileSync(__filename, 'utf8').split('*/')[0];
@@ -1221,4 +1418,13 @@ if (require.main === module) {
   process.exitCode = main(process.argv.slice(2));
 }
 
-module.exports = { parseSchema, parseDocument, validateDocument, deriveJson, loadSchemas };
+module.exports = {
+  parseSchema,
+  parseAttrs,
+  parseArgs,
+  parseDocument,
+  parseTypedRefs,
+  validateDocument,
+  deriveJson,
+  loadSchemas,
+};
