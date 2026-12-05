@@ -9,8 +9,9 @@ description: >
     entry, inside a saboteur-ship run or outside one.
 license: MIT
 compatibility: >
-    Taking IDs needs Node.js and git, to run tools/lib/next-id.js from the
-    ai-workflows repository against the product's repository.
+    Taking IDs needs Node.js, git and a checkout of the ai-workflows
+    repository, to run its tools/lib/next-id.js against the product's
+    repository. Without them, ask the user for the next free numbers.
 metadata:
     author: saboteur-labs
     version: "1.0"
@@ -34,13 +35,15 @@ as `**Label:**` instead of `- Label:` fails validation.
 `FR`, `US` and `OQ` (and the register IDs `D`, `FU`, `TD`, `RM`) are numbered
 across the whole product and never reused. Closed entries leave their files,
 so the next free number is one above the highest used anywhere in the
-repository, including git history. Never count it yourself; run:
+repository, including git history. Never count it yourself; run the next-id
+script from your ai-workflows checkout, in the product's repository:
 
 ```sh
-node ~/Repositories/saboteur-labs/ai-workflows/tools/lib/next-id.js OQ --count 3 --repo .
+node <ai-workflows>/tools/lib/next-id.js OQ --count 3 --repo .
 ```
 
-It prints that many free numbers, one per line. Take all the IDs a change
+It prints that many free numbers, one per line. If you cannot run it (no
+shell, or no ai-workflows checkout), ask the user for the next free numbers. Take all the IDs a change
 needs in one call, while no other writer is taking IDs: two writers running at
 once would be handed the same number.
 

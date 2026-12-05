@@ -69,6 +69,21 @@ to the relevant project's `.claude/skills/`).
 | [`planning/surface-architecture-decisions.md`](./planning/surface-architecture-decisions.md)               | high   | Discover and confirm implicit/explicit architecture decisions in a codebase, then hand off to write-adr |
 | [`planning/estimate-complexity.md`](./planning/estimate-complexity.md) | low    | Estimate the complexity and risk of a piece of work              |
 
+### The spec chain and the Saboteur document structure
+
+`write-product-spec`, `break-into-features`, `write-pitch`,
+`write-requirements` and `write-feature-spec` write into the Saboteur document
+structure: `specs/product.md`, `planning/index.md`, a feature folder under
+`specs/features/`, and open questions in `planning/questions.md`. They also
+create or update those `planning/` files as they go, and take product-wide IDs
+from `tools/lib/next-id.js` (or from you, where no shell can run it). Use them
+in a repository that follows that structure, or is moving to it.
+
+For a standalone spec from a rough idea, in any repository, use
+[`skills/planning/spec-writer/`](../skills/planning/spec-writer/).
+`ideate-project` and `break-into-tasks` work on their own: the second takes
+any spec.
+
 ### Output schemas
 
 Six of these prompts produce documents that an agent reads or checks:

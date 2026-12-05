@@ -40,6 +40,9 @@ skill.
 - You want to sanity-check scope before committing to implementation
 - NOT before the requirements file is approved — the spec implements the
   requirements, it does not set them
+- NOT for a rough idea with no pitch or requirements behind it — use
+  [`skills/planning/spec-writer/`](../../skills/planning/spec-writer/) for a
+  standalone spec
 - NOT for architectural decisions that require evaluating alternatives —
   use [`write-adr.md`](./write-adr.md) instead
 
@@ -112,8 +115,8 @@ Bullet list of related work intentionally left out of this feature.
 
 ## Decisions
 Every settled answer that constrains the build, one bullet each, ending in
-its tag and a link to its evidence:
-"- Capture saves on every keystroke, not on blur. (Gate 5, 2026-12-10) [evidence](research/spec-evidence.md#autosave)"
+its tag and a link to its evidence in research/spec-evidence.md:
+"- Capture saves on every keystroke, not on blur. (Gate 5, 2026-12-10) Evidence: research/spec-evidence.md#autosave"
 The tag is (Gate n, YYYY-MM-DD), (Checkpoint n, YYYY-MM-DD) or
 (Owner, YYYY-MM-DD). "None." if there are none yet.
 
@@ -125,8 +128,10 @@ Rules for the entire document:
 - No user stories (link to the requirements file instead), no open
   questions, and no restated pitch or requirements text.
 - Raise each open question in planning/questions.md under "## {{FEATURE}}",
-  in this form, taking the OQ number from the next-id script
-  (`node tools/lib/next-id.js OQ`, from ai-workflows):
+  in this form, taking the OQ number from the next-id script in an
+  ai-workflows checkout (`node <ai-workflows>/tools/lib/next-id.js OQ --repo .`).
+  If you cannot run it (no shell, or no ai-workflows checkout), ask me
+  for the next free numbers; never count them yourself.:
 
   ### OQ-N: [Question]
   - Concerns: [link to the spec]

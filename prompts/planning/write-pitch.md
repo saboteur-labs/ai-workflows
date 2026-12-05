@@ -118,7 +118,9 @@ Rules for the pitch:
 - Raise questions you could not settle in planning/questions.md under
   "## [feature-slug]", as "### OQ-N: [Question]" with "- Concerns:",
   "- Raised:" and "- Impact:" lines, taking the number from the next-id
-  script (`node tools/lib/next-id.js OQ`, from ai-workflows).
+  script in an ai-workflows checkout
+  (`node <ai-workflows>/tools/lib/next-id.js OQ --repo .`). If you cannot run it (no shell, or no ai-workflows checkout), ask me
+  for the next free numbers; never count them yourself.
 ```
 
 ### Placeholders

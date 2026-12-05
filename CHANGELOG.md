@@ -44,6 +44,11 @@ bottom, and open a new empty `[Unreleased]` block above it.
 - `skills/planning/record-formats/` — the formats of open questions and
   product decisions, and how to take product-wide IDs; the source of
   `sab.questions/1` and `sab.decisions/1`
+- `prompts/README.md` — a note that the spec chain writes into the Saboteur
+  document structure, pointing standalone use to `skills/planning/spec-writer/`.
+  The prompts and `record-formats` name next-id.js by an ai-workflows checkout
+  path, not a fixed one, and ask the user for the next free numbers when the
+  script cannot run
 - `tools/lib/check-outputs.js` — `fields: bullet` for `- Label: value` item
   fields; `enum-prefix:`; `values-from:milestones` (the concept's milestones
   as changed by amendments, on fields and group headings); `forbid:` on a

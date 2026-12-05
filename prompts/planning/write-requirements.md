@@ -97,9 +97,10 @@ state. Only that goes in this file.
 
 Rules:
 - IDs are product-wide and never reused. Take the next free numbers from the
-  next-id script, `node tools/lib/next-id.js FR --count N` and
-  `node tools/lib/next-id.js US --count N` (from ai-workflows), never by
-  counting yourself.
+  next-id script in an ai-workflows checkout,
+  `node <ai-workflows>/tools/lib/next-id.js FR --count N --repo .` and the
+  same with US. If you cannot run it (no shell, or no ai-workflows checkout), ask me
+  for the next free numbers; never count them yourself.
 - Never copy the text of a product requirement into this file.
 - A new requirement that replaces one owned by a feature whose requirements
   are not yet approved names it on its Source line: "Supersedes FR-12".

@@ -155,8 +155,10 @@ IDs:
 - US-N and FR-N are product IDs, numbered across the whole product and never
   reused. In a new product, number each from 1. If the repository already has
   numbered requirements or stories (in git history too), take the next free
-  numbers from the next-id script (`node tools/lib/next-id.js FR --count N`,
-  from ai-workflows) rather than counting yourself.
+  numbers from the next-id script in an ai-workflows checkout
+  (`node <ai-workflows>/tools/lib/next-id.js FR --count N --repo .`) rather
+  than counting yourself. If you cannot run it (no shell, or no ai-workflows checkout), ask me
+  for the next free numbers; never count them yourself.
 
 Questions:
 - The spec holds no open questions. Raise each in planning/questions.md
@@ -246,7 +248,8 @@ Capabilities no milestone covers.
 Raise questions in planning/questions.md under "## Product" as
 "### OQ-N: [Question]" with "- Concerns:", "- Raised:" and "- Impact:"
 lines, never in the spec. Take FR, US and OQ numbers from next-id.js when the
-repository already has some; otherwise start at 1.
+repository already has some (or ask me for them if you cannot run it);
+otherwise start at 1.
 ```
 
 ## Notes & tips
