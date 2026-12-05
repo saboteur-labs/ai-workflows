@@ -1,0 +1,18 @@
+schema: sab.decisions/1
+doc: product-decisions
+skill: skills/planning/record-formats/SKILL.md
+format-section: ## Decisions format
+output-path: specs/product.decisions.md
+
+# Product-level decisions that do not shape the architecture, each holding its
+# own evidence. Closes names a register entry closed without work or a
+# dropped feature.
+
+item Decision | min:0
+  heading: ### {title:text}
+  fields: bullet
+  field: Decision | required | text
+  field: Tag | required | tag:decision
+  field: Evidence | required | text
+  field: Answers | optional | text
+  field: Closes | optional | text

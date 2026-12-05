@@ -1,0 +1,33 @@
+schema: sab.feature-index/1
+doc: feature-index
+prompt: prompts/planning/break-into-features.md
+output-path: planning/index.md
+coverage: Feature.Owns
+coverage-ids: FR,US
+
+# Every feature, for good: the one home of each feature's status and milestone
+# and of which feature owns which product requirement. Validate with
+#   --against specs/product.md specs/features/*/*.requirements.md specs/amendments/*.md
+# so every FR and US is owned by exactly one entry and none owns an ID retired
+# by a "Supersedes" line.
+#
+# Replaces sab.features/1: entries are headed by slug with "- Label:" fields;
+# Value, Vertical slice, Branch suggestion, Notes, the Coverage check and the
+# Summary are gone.
+#
+# Not checked: that an entry is filed under the heading of its first area.
+
+item Feature | min:1
+  heading: ### {id:slug}
+  fields: bullet
+  field: Status | required | enum-prefix:planned,in progress,shipped,dropped
+  field: Milestone | required | values-from:milestones,chore
+  field: Areas | required | text
+  field: Summary | required | text
+  field: Depends on | required | text
+  field: Owns | required | text
+  field: Documents | optional | text
+
+graph
+  unique: Feature.id
+  acyclic: Feature.Depends on

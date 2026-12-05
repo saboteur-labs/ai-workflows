@@ -59,9 +59,11 @@ to the relevant project's `.claude/skills/`).
 | Prompt                                                                 | Budget | Description                                                      |
 | ---------------------------------------------------------------------- | ------ | ---------------------------------------------------------------- |
 | [`planning/ideate-project.md`](./planning/ideate-project.md)           | medium | Develop a bare-bones idea into a structured concept with competitive analysis |
-| [`planning/write-product-spec.md`](./planning/write-product-spec.md)   | medium | Expand a concept document into a milestone-organized product spec             |
-| [`planning/write-feature-spec.md`](./planning/write-feature-spec.md)   | low    | Turn a rough idea into a structured feature spec                 |
-| [`planning/break-into-features.md`](./planning/break-into-features.md) | medium | Break a product spec into independently shippable vertical-slice features |
+| [`planning/write-product-spec.md`](./planning/write-product-spec.md)   | medium | Expand a concept document into `specs/product.md`, covering every milestone with product-wide requirement IDs |
+| [`planning/break-into-features.md`](./planning/break-into-features.md) | medium | Break the product spec into vertical-slice features in `planning/index.md`, each requirement owned by one feature |
+| [`planning/write-pitch.md`](./planning/write-pitch.md)                 | low    | Write a feature's pitch with the owner: what it is and why, with no requirements |
+| [`planning/write-requirements.md`](./planning/write-requirements.md)   | low    | Write the requirements a feature adds, with new product-wide IDs, and record its ownership in the index |
+| [`planning/write-feature-spec.md`](./planning/write-feature-spec.md)   | low    | Write a feature's spec from its pitch and requirements: SR-N requirements, areas changed, decisions, unknowns |
 | [`planning/break-into-tasks.md`](./planning/break-into-tasks.md)       | low    | Break a spec into a prioritised, estimated task list with a short critical path and done conditions that check each target surface |
 | [`planning/write-adr.md`](./planning/write-adr.md)                                                         | low    | Document an architectural decision with context and consequences                      |
 | [`planning/surface-architecture-decisions.md`](./planning/surface-architecture-decisions.md)               | high   | Discover and confirm implicit/explicit architecture decisions in a codebase, then hand off to write-adr |
@@ -69,9 +71,9 @@ to the relevant project's `.claude/skills/`).
 
 ### Output schemas
 
-Four of these prompts produce documents that an agent reads rather than a
-person: `write-product-spec`, `write-feature-spec`, `break-into-features`, and
-`break-into-tasks`. Each declares `output-schema:` in its frontmatter and has a
+Six of these prompts produce documents that an agent reads or checks:
+`write-product-spec`, `break-into-features`, `write-pitch`,
+`write-requirements`, `write-feature-spec`, and `break-into-tasks`. Each declares `output-schema:` in its frontmatter and has a
 matching machine contract in [`../schemas/`](../schemas/README.md) covering the
 document's required structure, ID scheme, dependency-graph invariants, and
 conventional save path.
@@ -81,7 +83,7 @@ prompt, and as the schema — and `./tools/validate.sh --check outputs` asserts
 the two agree, so neither can drift unnoticed. To check a produced document:
 
 ```bash
-node tools/lib/check-outputs.js --doc <file> --schema sab.tasks/1
+node tools/lib/check-outputs.js --doc <file> --schema sab.tasks/2
 ```
 
 The other planning prompts produce documents for human review and deliberately

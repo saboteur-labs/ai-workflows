@@ -28,8 +28,63 @@ bottom, and open a new empty `[Unreleased]` block above it.
   four repositories, including `--json`)
 - `tools/lib/check-outputs.test.js`, `tools/lib/next-id.test.js` — `node:test`
   tests for the above
+- The saboteur-ship ladder now follows the Saboteur document structure
+  (part 1 of 2: the documents up to the plan gate). New schemas
+  `sab.product-spec/2` (`specs/product.md`, every milestone, no open
+  questions), `sab.feature-index/1` (`planning/index.md`, with coverage across
+  the product spec, requirements files and amendments), `sab.pitch/1`,
+  `sab.requirements/1`, `sab.feature-spec/2` (`SR-N` naming `FR`s, Areas
+  changed, tagged Decisions, Unverified), `sab.tasks/2` (new path),
+  `sab.questions/1` and `sab.decisions/1`
+- `prompts/planning/write-pitch.md` — writes a feature's pitch with the owner
+  through a short question phase; the lead runs it in the main session
+- `prompts/planning/write-requirements.md` — writes only the requirements a
+  feature adds, with next free IDs, and records them in the feature's index
+  entry
+- `skills/planning/record-formats/` — the formats of open questions and
+  product decisions, and how to take product-wide IDs; the source of
+  `sab.questions/1` and `sab.decisions/1`
+- `tools/lib/check-outputs.js` — `fields: bullet` for `- Label: value` item
+  fields; `enum-prefix:`; `values-from:milestones` (the concept's milestones
+  as changed by amendments, on fields and group headings); `forbid:` on a
+  section's prose; `tag:decision-bare`; `{n}` in output paths; slug IDs in
+  `acyclic`; the drift check accepts a heading with a placeholder mid-line.
+  The five `/1` schemas gave identical output, with and without `--json`, on
+  385 documents across the repositories under ~/Repositories before they were
+  retired (2026-12-05)
 
 ### Changed
+
+- `prompts/planning/write-product-spec.md` 2.0.0, `break-into-features.md`
+  2.0.0, `write-feature-spec.md` 2.0.0, `break-into-tasks.md` 2.0.0 — emit the
+  document structure's shapes and paths; questions go to
+  `planning/questions.md`; IDs come from `next-id.js`.
+  `ideate-project.md` 1.1.0 — milestone lead-ins are named as the product's
+  milestones
+- `pipeline/skills/saboteur-ship/SKILL.md` — the eight-rung ladder; Stage 3
+  (the pitch, written by the lead with the owner) and Stage 4 (requirements)
+  are new, so gates are renumbered 0–8; triage reads `planning/questions.md`
+  and step 4 has triage record the answers; delegated mode merges Gates 4, 5
+  and 6; exit 2 (warnings) no longer fails a stage
+- `pipeline/agents/specs-tasks/saboteur-oq-triage.md` — a record mode that
+  writes each accepted answer's decision, edits unapproved requirements in
+  place and removes the question in one change; gains Edit, Write and Bash
+- `pipeline/agents/specs-tasks/saboteur-spec-manager.md` — the new artifacts
+  and paths, IDs from `next-id.js`, questions to `planning/questions.md`,
+  coverage after every index or requirements write, no edits to approved
+  records
+- `pipeline/agents/saboteur-feature-orchestrator.md` — validates `sab.tasks/2`
+- `pipeline/hooks/pipeline-gate.sh` — also exempts `planning/` before the plan
+  gate, where rungs 3–5 write the index and questions
+- `skills/saboteur-onboard-pipeline/SKILL.md` — the new ladder table, paths
+  and schema ids only; the skill's rewrite follows
+- `pipeline/README.md`, `schemas/README.md`, `prompts/README.md`,
+  `skills/README.md`, `tools/README.md`,
+  `guides/repo-maintenance/dependency-map.md` — the above, plus a
+  "Changing a record format" coupling
+- `examples/spec-to-implementation/` — marked as a historical example; its
+  steps 01 and 02 are no longer validated
+
 
 - `tools/lib/check_outputs.sh` runs the schema engine's tests before the drift
   check, so CI runs them
@@ -393,6 +448,13 @@ bottom, and open a new empty `[Unreleased]` block above it.
 - `scripts/build-dist.js` warns when a prompt body contains a relative link,
   which cannot survive compilation — catching the defect at build time rather
   than as a broken link in `dist/`
+
+### Removed
+
+- `schemas/sab.product-spec.v1.schema`, `sab.features.v1.schema`,
+  `sab.feature-spec.v1.schema`, `sab.tasks.v1.schema` — replaced by the
+  schemas above; their sources now emit the new shapes. The `match:` rule on
+  their requirement lists had never applied (an unescaped `|`)
 
 ## [1.0.0] — 2026-03-18
 

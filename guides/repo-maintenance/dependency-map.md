@@ -181,9 +181,24 @@ than remembered.
 | `~/.claude/testbeds/ship-testbed.md`              | By hand                | Outside this repo; no check can reach it  |
 
 Changing a rung's **path** additionally means checking
-`pipeline/hooks/pipeline-gate.sh`: it exempts `specs/` from the plan gate and
-denies everything else, so a rung that moves outside `specs/` becomes a denied
-write mid-run unless the hook moves with it.
+`pipeline/hooks/pipeline-gate.sh`: it exempts `specs/` and `planning/` from
+the plan gate and denies everything else, so a rung that moves outside them
+becomes a denied write mid-run unless the hook moves with it.
+
+### Changing a record format
+
+`skills/planning/record-formats/SKILL.md` holds the formats of the shared
+records (open questions, product decisions) and is the source of their
+schemas. Writers and triage write entries in these formats, and nothing
+validates their prompts against the skill.
+
+| File to update                                         | Required / Recommended | What to change                                     |
+| ------------------------------------------------------ | ---------------------- | -------------------------------------------------- |
+| `schemas/sab.<record>.v<N>.schema`                     | **Required**           | The schema whose `format-section:` changed; a new id if it tightens |
+| `prompts/planning/*.md`                                | **Required**           | Every prompt that writes the record inline (questions: all six spec prompts) |
+| `pipeline/agents/specs-tasks/saboteur-oq-triage.md`    | **Required**           | The entry shape it reads and the fields it writes  |
+| `pipeline/agents/specs-tasks/saboteur-spec-manager.md` | Recommended            | Schema ids it validates against                    |
+| `CHANGELOG.md`                                         | **Required**           | Add entry                                          |
 
 ### Renaming a pipeline agent
 

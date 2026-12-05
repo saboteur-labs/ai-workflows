@@ -15,11 +15,20 @@ there would buy nothing.
 
 | Schema | Source | Consumed by |
 | --- | --- | --- |
-| `sab.product-spec/1` | `write-product-spec` | `break-into-features`, automated open-question review |
-| `sab.feature-spec/1` | `write-feature-spec` | `break-into-tasks`, automated open-question review |
-| `sab.features/1` | `break-into-features` | `break-into-tasks` (per feature) |
-| `sab.tasks/1` | `break-into-tasks` | an automated implementation runner |
+| `sab.product-spec/2` | `write-product-spec` | `break-into-features`; coverage of `sab.feature-index/1` |
+| `sab.feature-index/1` | `break-into-features` | the saboteur-ship lead at Gate 2; every later rung updates its entry |
+| `sab.pitch/1` | `write-pitch` | `write-requirements`, `write-feature-spec` |
+| `sab.requirements/1` | `write-requirements` | `write-feature-spec`; coverage of `sab.feature-index/1` |
+| `sab.feature-spec/2` | `write-feature-spec` | `break-into-tasks`, an implementor |
+| `sab.tasks/2` | `break-into-tasks` | an automated implementation runner |
+| `sab.questions/1` | `record-formats` (skill) | `saboteur-oq-triage`, the lead at every gate |
+| `sab.decisions/1` | `record-formats` (skill) | `saboteur-oq-triage` and every writer, as settled answers |
 | `sab.follow-up-work/1` | `implement-feature` (skill) | the next implementation session; an orchestrator planning the next wave |
+
+The paths and shapes are those of the Saboteur document structure. The `/1`
+schemas of the product spec, feature spec, feature list and task list were
+retired on 2026-12-05 when their prompts moved to it; documents written under
+them can be checked against an ai-workflows checkout from before that date.
 
 ## Using it
 
@@ -28,17 +37,14 @@ there would buy nothing.
 ./tools/validate.sh --check outputs
 
 # Does a produced document conform?
-node tools/lib/check-outputs.js --doc specs/features/csv-export/tasks.md --schema sab.tasks/1
+node tools/lib/check-outputs.js --doc specs/features/csv-export/csv-export.tasks.md --schema sab.tasks/2
 
-# Does the feature breakdown cover every requirement in the spec?
-node tools/lib/check-outputs.js --doc features.md --schema sab.features/1 --against specs/product/app.md
-
-# Coverage across several documents, for a schema that declares `coverage:`
-node tools/lib/check-outputs.js --doc planning/index.md --schema <id> \
+# Does every requirement have exactly one owning feature? (coverage across documents)
+node tools/lib/check-outputs.js --doc planning/index.md --schema sab.feature-index/1 \
   --against specs/product.md specs/features/*/*.requirements.md specs/amendments/*.md
 
 # Parsed structure for an agent to consume (ordering, dependencies, done conditions)
-node tools/lib/check-outputs.js --doc tasks.md --schema sab.tasks/1 --json
+node tools/lib/check-outputs.js --doc csv-export.tasks.md --schema sab.tasks/2 --json
 
 # What schemas exist
 node tools/lib/check-outputs.js --list
@@ -57,13 +63,13 @@ indentation marks a member of the construct above it.
 ### Header
 
 ```
-schema: sab.tasks/1                        # stable id, referenced by --schema
+schema: sab.tasks/2                        # stable id, referenced by --schema
 doc: task-list                             # document kind
 prompt: prompts/planning/break-into-tasks.md
-output-path: specs/features/{slug}/tasks.md
+output-path: specs/features/{slug}/{slug}.tasks.md
 ```
 
-The prompt must declare `output-schema: sab.tasks/1` in its frontmatter. The
+The prompt must declare `output-schema: sab.tasks/2` in its frontmatter. The
 link is stated on both sides deliberately: a half-finished rename fails loudly
 instead of silently disabling validation.
 
@@ -93,7 +99,8 @@ under the skill's `metadata:` key, where the Agent Skills spec puts frontmatter
 it does not define, rather than at the top level as a prompt's does.
 
 `output-path` is where the document belongs, with `{slug}` standing for the
-kebab-cased name of the thing it covers. Location is part of the contract —
+kebab-cased name of the thing it covers and `{n}` for a number
+(`specs/amendments/{n}-{slug}.md`). Location is part of the contract —
 downstream agents find these documents by convention, so a correct document in
 an ad-hoc place still breaks the pipeline. It is required for any prompt marked
 `skill-saves-document: true`; without it the compiled skill would have to ask or
@@ -120,6 +127,38 @@ item Task | min:1
 Field order is part of the contract — the drift check enforces that the
 authored format lists them in the same order.
 
+Fields are written `**Label:** value` by default. `fields: bullet` switches
+an item to `- Label: value` lines, the form the Saboteur document structure
+uses for index and register entries; indented lines below a field continue
+its value. The drift check then looks for `- Label:` in the authored format.
+
+```
+item Feature | min:1
+  heading: ### {id:slug}
+  fields: bullet
+  field: Status | required | enum-prefix:planned,in progress,shipped,dropped
+  field: Milestone | required | values-from:milestones,chore
+```
+
+A heading capture other than `int` is text, so `{id:slug}` gives an item a
+name for its ID, and `acyclic` then reads its dependencies as comma-separated
+names rather than numbers.
+
+Field options beyond the type:
+
+- `enum:a,b` — the value is exactly one of the words.
+- `enum-prefix:a,b` — the value starts with one of the words, and may go on
+  (`dropped`, followed by a link to the decision).
+- `values-from:milestones,<literal>…` — the value is one of the product's
+  current milestones or a listed literal. The milestones are the bold
+  lead-ins (`**MVP** — …`) of `### Feature Milestones` in the nearest
+  `specs/concept.md` above the document, then every
+  `specs/amendments/<n>-*.md` in numeric order applying its
+  `- Adds milestone: X`, `- Renames milestone: X -> Y` and
+  `- Drops milestone: X` lines. With no concept above the document, it warns
+  once and passes. The same option on a section's `group:` checks each group
+  heading: `group: milestone | heading:### {milestone:text} Requirements | values-from:milestones`.
+
 ### `section` — a fixed heading, optionally holding a list
 
 ```
@@ -137,10 +176,10 @@ List options: `min` / `max` cardinality, `id:PREFIX-{n:int}` for stable IDs,
 sanctioned "nothing here" phrasing (e.g. `None identified.`).
 
 `|` separates attributes, so a pipe inside one is written `\|`:
-`match:\b(MUST\|SHOULD\|MAY)\b`. The `/1` schemas wrote that pattern
-unescaped; it parses as `match:\b(MUST`, an invalid regex, and the check is
-skipped. They are kept as they are so documents already written under them
-validate the same way; new schemas escape the pipe.
+`match:\b(MUST\|SHOULD\|MAY)\b`. The retired `/1` schemas wrote that
+pattern unescaped, so it parsed as `match:\b(MUST`, an invalid regex, and the
+check was skipped. Two conditions on one entry are written as lookaheads:
+`match:^(?=.*\bFR-\d+)(?=.*\b(MUST\|SHOULD\|MAY)\b)`.
 
 `match:` applies only to entries with an ID. Two options apply to every entry,
 and also to item fields and section bullets:
@@ -148,7 +187,8 @@ and also to item fields and section bullets:
 - `tag:decision` requires the decision tag of the Saboteur document
   structure: `(Gate n, YYYY-MM-DD)`, `(Checkpoint n, YYYY-MM-DD)` or
   `(Owner, YYYY-MM-DD)`. The pattern is named in the engine rather than
-  written in each schema, so it has one home.
+  written in each schema, so it has one home. `tag:decision-bare` is the
+  same tag without parentheses, as a whole value (`Raised: Gate 3, 2026-11-09`).
 - `forbid:MUST,SHOULD,MAY,FR-` rejects each listed word, matched whole and
   case-sensitively. An item ending in `-` is an ID prefix and matches only
   before digits (`FR-` matches `FR-12`, not `FR-mode`).
@@ -161,6 +201,15 @@ section Decisions | required
 item Roadmap entry | min:0
   heading: ### RM-{id:int}: {title:text}
   field: Direction | required | text | forbid:MUST,SHOULD,MAY,FR-,US-
+```
+
+`forbid:` also works as a member line of a section, where it checks the
+section's whole body, prose included:
+
+```
+section Core idea | required
+  heading: ## Core idea
+  forbid: MUST,SHOULD,MAY,FR-,US-
 ```
 
 Bullet option `eq:count(Item)` asserts a stated total matches what the document
@@ -205,7 +254,7 @@ through a field named like `Requirements covered`.
 
 ## Versioning
 
-The version lives in the schema id (`sab.tasks/1`). Change the contract in a way
+The version lives in the schema id (`sab.tasks/2`). Change the contract in a way
 that would invalidate existing documents — renaming a field, adding a required
 one, tightening a matcher — and cut a new id rather than editing in place, so
 documents already produced can still be validated against the schema they were
