@@ -1,20 +1,24 @@
-schema: sab.product-spec/1
+schema: sab.product-spec/2
 doc: product-spec
 prompt: prompts/planning/write-product-spec.md
-output-path: specs/product/{slug}.md
+output-path: specs/product.md
 
-# Consumed by an automated review step (Open Questions) and by
-# break-into-features, which must map every FR to exactly one feature.
+# The record of what the product was approved to be, fixed once approved. It
+# covers every milestone the concept sets. Questions go to
+# planning/questions.md (sab.questions/1), and which feature owns which
+# requirement lives in planning/index.md (sab.feature-index/1), so neither is
+# here. FR and US IDs are product-wide, so they are unique but need not start
+# at 1 or run without gaps.
 #
-# The low-context variant drops the Owner field and requirement-to-story
-# mapping; validate its output against sab.product-spec/1-lite.
+# Replaces sab.product-spec/1: Milestone scope and Open Questions are gone,
+# user stories are grouped by milestone, and milestone headings are checked
+# against the concept and amendments (values-from).
 
 section Header | required
   heading: # Product Spec: {title:text}
-  field: Milestone scope | required | text
   field: Status | required | enum:Draft,In review,Approved
   field: Source concept | required | text
-
+  field: Decisions | required | text
 section Overview | required
   heading: ## Overview
 section Goals | required
@@ -28,28 +32,19 @@ section Users | required
 section User Stories | required
   heading: ## User Stories
   list: bullet | min:1 | id:US-{n:int} | match:As a .+, I want to .+ so that .+
+  group: milestone | heading:### {milestone:text} | values-from:milestones
 section Functional Requirements | required
   heading: ## Functional Requirements
-  list: numbered | min:1 | id:FR-{n:int} | match:\b(MUST|SHOULD|MAY)\b | refs:US.id
-  group: milestone | heading:### {milestone:text} Requirements
+  list: numbered | min:1 | id:FR-{n:int} | match:\b(MUST\|SHOULD\|MAY)\b | refs:US.id
+  group: milestone | heading:### {milestone:text} Requirements | values-from:milestones
 section Constraints | required
   heading: ## Constraints
   list: bullet | min:1
-section Open Questions | required
-  heading: ## Open Questions
-  list: bullet | min:0 | id:OQ-{n:int} | empty-literal:None.
-  field: Impact | required | text
-  field: Owner | required | text
 section Out of Scope (Deferred) | required
   heading: ## Out of Scope (Deferred)
   list: bullet | min:0
 
 graph
   unique: FR.id
-  sequential: FR.id
   unique: US.id
-  sequential: US.id
-  unique: OQ.id
-  sequential: OQ.id
   resolves: FR.refs -> US.id
-  resolves: FR.blocked -> OQ.id

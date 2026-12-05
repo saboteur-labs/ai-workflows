@@ -19,8 +19,8 @@ one interface, inside a repo whose content is otherwise portable.
 | `skills/saboteur-ship/SKILL.md`             | The pipeline lead. Runs in the main session and holds every gate  |
 | `agents/saboteur-feature-orchestrator.md`   | Drives implementation, delegating tasks and committing each one   |
 | `agents/saboteur-task-implementor.md`       | Implements a single task toward a feature                         |
-| `agents/specs-tasks/saboteur-spec-manager.md` | Writes and edits every spec artifact                            |
-| `agents/specs-tasks/saboteur-oq-triage.md`  | Resolves or escalates a spec's Open Questions                     |
+| `agents/specs-tasks/saboteur-spec-manager.md` | Writes and edits every spec artifact except the pitch            |
+| `agents/specs-tasks/saboteur-oq-triage.md`  | Triages an artifact's questions in `planning/questions.md`, then records the answers |
 | `agents/maintenance-upkeep/saboteur-scribe.md` | Reconciles documentation against what shipped                  |
 | `hooks/pipeline-gate.sh`                    | `PreToolUse` hook: denies writes until the plan gate clears       |
 
@@ -29,11 +29,18 @@ it is a normal skill at
 [`../skills/saboteur-onboard-pipeline/`](../skills/saboteur-onboard-pipeline/),
 because it is invoked on demand rather than being part of a run.
 
+A run follows the Saboteur document structure: concept, `specs/product.md`,
+`planning/index.md`, then for one feature at a time its pitch, requirements,
+spec and task list, with every open question in `planning/questions.md`. The
+lead writes the concept and the pitch itself, with you, because both are
+written through a question phase only the main session can hold.
+
 A run chooses its approval mode at Gate 0. `standard` stops at every gate.
 `delegated` accepts evidence-backed triage answers at high confidence, merges
-the feature-spec and task-list gates, and lets approval at Gate 6 push the
-branch and open the PR. In both modes, decisions, halts, the choice of feature
-and the review before merge stop the run.
+the requirements, feature-spec and task-list gates (4, 5 and 6), and lets
+approval at Gate 8 push the branch and open the PR. In both modes, decisions,
+halts, the choice of feature, the pitch and the review before merge stop the
+run.
 
 ---
 
@@ -65,7 +72,7 @@ indented `Smoke:` line in one of two forms:
 
 A smoke runs only when the feature's task list cites its surface. The
 orchestrator runs command smokes after the last wave. The lead follows run
-books at Stage 6.5. A project with no `## Surfaces` section runs exactly as
+books at Stage 8.5. A project with no `## Surfaces` section runs exactly as
 before.
 
 ---
@@ -84,7 +91,13 @@ ln -s "$PWD/pipeline/agents/specs-tasks/saboteur-oq-triage.md" ~/.claude/agents/
 ln -s "$PWD/pipeline/agents/maintenance-upkeep/saboteur-scribe.md" ~/.claude/agents/maintenance-upkeep/saboteur-scribe.md
 ln -s "$PWD/pipeline/hooks/pipeline-gate.sh"               ~/.claude/hooks/pipeline-gate.sh
 ln -s "$PWD/skills/documentation/write-user-guide"         ~/.claude/skills/write-user-guide
+ln -s "$PWD/skills/planning/record-formats"                ~/.claude/skills/record-formats
 ```
+
+The spec skills the agents run (`saboteur-write-product-spec`,
+`saboteur-write-pitch`, `saboteur-write-requirements` and the rest) are built
+from `prompts/` into `dist/claude/skills/` by `node scripts/build-dist.js`;
+link each one the same way, and re-run the build after pulling.
 
 Agents are linked file by file rather than by directory. `specs-tasks/` and
 `maintenance-upkeep/` are groupings in `~/.claude/agents/` that may later hold
@@ -114,7 +127,7 @@ in-repo copy agrees with it cell for cell, and that every schema it names is one
 `check-outputs.js` knows. It runs as part of `./tools/validate.sh`.
 
 This matters more than a documentation nit: `hooks/pipeline-gate.sh` exempts
-`specs/` from the plan gate and denies everything else, so a rung whose path
+`specs/` and `planning/` from the plan gate and denies everything else, so a rung whose path
 drifts in one document and not another surfaces as a denied write halfway
 through someone's run — and a subagent that hits that denial loses its entire
 run rather than retrying.

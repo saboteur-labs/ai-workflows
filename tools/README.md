@@ -197,7 +197,7 @@ The check scripts contain real, runnable logic and are called by both
 
 ### Derived task fields
 
-`check-outputs.js --doc <tasks.md> --schema sab.tasks/1 --json` derives the
+`check-outputs.js --doc <feature>.tasks.md --schema sab.tasks/2 --json` derives the
 task graph that `saboteur-feature-orchestrator` executes from:
 
 | Field                 | Meaning                                                                                          |

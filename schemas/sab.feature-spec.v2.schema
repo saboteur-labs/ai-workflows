@@ -1,0 +1,46 @@
+schema: sab.feature-spec/2
+doc: feature-spec
+prompt: prompts/planning/write-feature-spec.md
+output-path: specs/features/{slug}/{slug}.spec.md
+
+# What the pipeline builds from. Built from the feature's pitch and
+# requirements, neither restated. SR IDs are the spec's own, so they run 1..n;
+# each names the product requirements (FR-N) it implements and carries
+# MUST/SHOULD/MAY. Open questions live in planning/questions.md, evidence in
+# research/spec-evidence.md.
+#
+# Replaces sab.feature-spec/1: User stories, Functional requirements and Open
+# questions are gone; Spec requirements, Areas changed, Decisions (tagged) and
+# Unverified are new.
+
+section Header | required
+  heading: # {title:text}
+  field: Requirements | required | text
+  field: Evidence | required | text
+section Overview | required
+  heading: ## Overview
+section Goals | required
+  heading: ## Goals
+  list: bullet | min:1 | max:5
+section Non-goals | required
+  heading: ## Non-goals
+  list: bullet | min:1
+section Spec requirements | required
+  heading: ## Spec requirements
+  list: numbered | min:1 | id:SR-{n:int} | match:^(?=.*\bFR-\d+)(?=.*\b(MUST\|SHOULD\|MAY)\b)
+section Areas changed | required
+  heading: ## Areas changed
+  list: bullet | min:0 | empty-literal:None.
+section Out of scope | required
+  heading: ## Out of scope
+  list: bullet | min:0
+section Decisions | required
+  heading: ## Decisions
+  list: bullet | min:0 | tag:decision | empty-literal:None.
+section Unverified | required
+  heading: ## Unverified
+  list: bullet | min:0 | empty-literal:None.
+
+graph
+  unique: SR.id
+  sequential: SR.id

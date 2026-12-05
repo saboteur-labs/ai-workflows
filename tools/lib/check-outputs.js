@@ -28,11 +28,9 @@
  *
  * Usage:
  *   node tools/lib/check-outputs.js --prompts
- *   node tools/lib/check-outputs.js --doc specs/features/x/tasks.md --schema sab.tasks/1
- *   node tools/lib/check-outputs.js --doc tasks.md --schema sab.tasks/1 --json
- *   node tools/lib/check-outputs.js --doc features.md --schema sab.features/1 \
- *        --against specs/product/x.md
- *   node tools/lib/check-outputs.js --doc planning/index.md --schema <id> \
+ *   node tools/lib/check-outputs.js --doc specs/features/x/x.tasks.md --schema sab.tasks/2
+ *   node tools/lib/check-outputs.js --doc x.tasks.md --schema sab.tasks/2 --json
+ *   node tools/lib/check-outputs.js --doc planning/index.md --schema sab.feature-index/1 \
  *        --against specs/product.md specs/features/a/a.requirements.md ...
  *   node tools/lib/check-outputs.js --list
  *
@@ -58,6 +56,12 @@ const NAMED_TAGS = {
   decision: {
     re: /\((Gate \d+|Checkpoint \d+|Owner), \d{4}-\d{2}-\d{2}\)/,
     expect: '(Gate n, YYYY-MM-DD), (Checkpoint n, YYYY-MM-DD) or (Owner, YYYY-MM-DD)',
+  },
+  // The same tag without its parentheses, as a register's `Raised:` or
+  // `Source:` field writes it (`Raised: Gate 3, 2026-11-09`).
+  'decision-bare': {
+    re: /^(Gate \d+|Checkpoint \d+|Owner), \d{4}-\d{2}-\d{2}$/,
+    expect: 'Gate n, YYYY-MM-DD, Checkpoint n, YYYY-MM-DD or Owner, YYYY-MM-DD',
   },
 };
 
@@ -171,7 +175,7 @@ function parseSchema(text) {
       }
       if ((m = line.match(/^item\s+(.+)$/))) {
         const a = parseAttrs(m[1]);
-        cur = { name: a.label, min: a.opts.min ? Number(a.opts.min) : 0, heading: null, fields: [] };
+        cur = { name: a.label, min: a.opts.min ? Number(a.opts.min) : 0, heading: null, fields: [], fieldMode: 'bold' };
         schema.items.push(cur);
         mode = 'item';
         continue;
@@ -207,6 +211,11 @@ function parseSchema(text) {
       continue;
     }
     if ((m = line.match(/^group:\s*(.+)$/))) { cur.group = parseAttrs(m[1]); continue; }
+    // `fields: bullet` — an item's fields are written `- Label: value`, as the
+    // Saboteur structure's register and index entries are. Default: `**Label:**`.
+    if ((m = line.match(/^fields:\s*(bold|bullet)$/)) && mode === 'item') { cur.fieldMode = m[1]; continue; }
+    // `forbid:` on a section checks its whole body, prose included.
+    if ((m = line.match(/^forbid:\s*(.+)$/)) && mode === 'section') { cur.forbid = m[1].trim(); continue; }
     schema.unknown.push(line);
   }
 
@@ -370,15 +379,16 @@ function checkFormatDrift(entry) {
     if (stem && !sourceBody.includes(stem)) {
       errors.push(`item ${item.name}: authored format has no heading matching "${item.heading.raw}"`);
     }
+    const shown = (f) => (item.fieldMode === 'bullet' ? `- ${f.label}:` : `**${f.label}:**`);
     for (const f of item.fields) {
-      if (!sourceBody.includes(`**${f.label}:**`)) {
-        errors.push(`item ${item.name}: authored format is missing field "**${f.label}:**"`);
+      if (!sourceBody.includes(shown(f))) {
+        errors.push(`item ${item.name}: authored format is missing field "${shown(f)}"`);
       }
     }
     // Fields must appear in the order the schema declares, or the parser and
     // the reader disagree about what the document means.
     const positions = item.fields
-      .map((f) => ({ label: f.label, at: sourceBody.indexOf(`**${f.label}:**`) }))
+      .map((f) => ({ label: f.label, at: sourceBody.indexOf(shown(f)) }))
       .filter((p) => p.at !== -1);
     for (let i = 1; i < positions.length; i++) {
       if (positions[i].at < positions[i - 1].at) {
@@ -395,7 +405,10 @@ function checkFormatDrift(entry) {
     if (!sec.heading) continue;
     const literal = sec.heading.raw.replace(/\{[a-zA-Z0-9_]+:[a-zA-Z0-9_]+\}/g, '').trim();
     const stem = literal.replace(/[:\s]+$/, '');
-    if (stem && !sourceBody.includes(stem)) {
+    // A placeholder mid-heading (`# {title:text}: pitch`) leaves a stem no
+    // authored format contains, so a whole line matching the heading counts too.
+    const shownAsLine = sourceBody.split('\n').some((l) => sec.heading.regex.test(l.trim()));
+    if (stem && !sourceBody.includes(stem) && !shownAsLine) {
       errors.push(`section ${sec.name}: authored format has no heading "${sec.heading.raw}"`);
     }
     for (const b of sec.bullets) {
@@ -424,6 +437,9 @@ function checkFormatDrift(entry) {
 // ── Job 2/3: document parsing ────────────────────────────────────────────────
 
 const FIELD_RE = /^\s*\*\*([^*:]+):\*\*\s*(.*)$/;
+
+// An item field under `fields: bullet`: `- Label: value`, unindented.
+const ITEM_BULLET_RE = /^[-*]\s+([^:*`\[]+?):\s*(.*)$/;
 
 // `- Label: value` bullets. The alternation matters: authors write the colon
 // INSIDE the bold (`- **Total tasks:** 6`) as often as outside it
@@ -473,6 +489,20 @@ function parseDocument(text, schema) {
       if (!cur) continue;
       // A new top-level heading ends the current item.
       if (/^#{1,3}\s/.test(line) && !item.heading.regex.test(line)) { cur = null; continue; }
+      if (item.fieldMode === 'bullet') {
+        const bm = ITEM_BULLET_RE.exec(line);
+        if (bm) {
+          // Indented lines below a bullet field continue its value.
+          const acc = [bm[2].trim()];
+          let j = li + 1;
+          for (; j < lines.length && /^\s+\S/.test(lines[j]) && !ITEM_BULLET_RE.test(lines[j]); j++) {
+            acc.push(lines[j].trim());
+          }
+          cur._fields[bm[1].trim()] = acc.filter(Boolean).join(' ');
+          li = j - 1;
+        }
+        continue;
+      }
       const fm = FIELD_RE.exec(line);
       if (fm) {
         // A field whose value is empty on its own line continues onto the lines
@@ -617,6 +647,13 @@ function parseRefs(value) {
   return ids;
 }
 
+// `a, b and c` or `none` → ['a', 'b', 'c']: references to items whose ID is a
+// name rather than a number.
+function parseNameRefs(value) {
+  if (!value || /^\s*(none|n\/a|-)\s*$/i.test(value)) return [];
+  return value.split(/,|\band\b/).map((s) => s.replace(/[`*]/g, '').trim()).filter(Boolean);
+}
+
 // `forbid:MUST,SHOULD,MAY,FR-` — each item matched as a whole word,
 // case-sensitive; an item ending in `-` is an ID prefix and matches only when
 // digits follow (`FR-` matches `FR-12`, not `FR-mode`).
@@ -649,9 +686,86 @@ function checkValue(where, val, opts, errors) {
   }
 }
 
+// `enum-prefix:a,b` — the value starts with one of the allowed words, which
+// may be followed by more text (`dropped ([decision](…))`).
+function enumPrefixOk(val, spec) {
+  return spec.split(',').map((s) => s.trim()).some(
+    (a) => val === a || (val.startsWith(a) && /^[\s(]/.test(val.slice(a.length)))
+  );
+}
+
+// The product's current milestones: the bold lead-ins of the concept's
+// `### Feature Milestones` section (`**MVP** — …`), then every amendment in
+// numeric order applying its `- Adds milestone:`, `- Renames milestone: a -> b`
+// and `- Drops milestone:` bullets. The repository root is the nearest
+// directory above the document that holds specs/concept.md. Returns null when
+// there is none, so a caller can warn rather than fail.
+function currentMilestones(docPath) {
+  if (!docPath) return null;
+  let dir = path.dirname(path.resolve(docPath));
+  for (;;) {
+    if (fs.existsSync(path.join(dir, 'specs', 'concept.md'))) break;
+    const up = path.dirname(dir);
+    if (up === dir) return null;
+    dir = up;
+  }
+  const concept = fs.readFileSync(path.join(dir, 'specs', 'concept.md'), 'utf8').split('\n');
+  const list = [];
+  let inSection = false;
+  for (const line of concept) {
+    if (/^#{1,6}\s/.test(line)) { inSection = /^#{1,6}\s+Feature Milestones\s*$/.test(line); continue; }
+    const m = inSection && line.match(/^\*\*([^*]+)\*\*/);
+    if (m && !list.includes(m[1].trim())) list.push(m[1].trim());
+  }
+  const amendDir = path.join(dir, 'specs', 'amendments');
+  if (fs.existsSync(amendDir)) {
+    const files = fs.readdirSync(amendDir)
+      .filter((f) => /^\d+-.*\.md$/.test(f))
+      .sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+    for (const f of files) {
+      for (const line of fs.readFileSync(path.join(amendDir, f), 'utf8').split('\n')) {
+        let m;
+        if ((m = line.match(/^[-*]\s+Adds milestone:\s*(.+?)\s*$/))) {
+          if (!list.includes(m[1])) list.push(m[1]);
+        } else if ((m = line.match(/^[-*]\s+Renames milestone:\s*(.+?)\s*->\s*(.+?)\s*$/))) {
+          const i = list.indexOf(m[1]);
+          if (i !== -1) list[i] = m[2];
+        } else if ((m = line.match(/^[-*]\s+Drops milestone:\s*(.+?)\s*$/))) {
+          const i = list.indexOf(m[1]);
+          if (i !== -1) list.splice(i, 1);
+        }
+      }
+    }
+  }
+  return list;
+}
+
+// `values-from:milestones,chore` — the value is a current milestone or one of
+// the literals after it. Without a concept to read, it warns once and passes.
+function checkValuesFrom(where, val, spec, ctx, errors, warnings) {
+  const [source, ...literals] = spec.split(',').map((s) => s.trim());
+  if (source !== 'milestones') {
+    errors.push(`${where}: unknown values-from source "${source}" in schema`);
+    return;
+  }
+  if (ctx.milestones === undefined) ctx.milestones = currentMilestones(ctx.docPath);
+  if (ctx.milestones === null) {
+    if (!ctx.warnedNoConcept) {
+      warnings.push('no specs/concept.md above this document; milestone values were not checked');
+      ctx.warnedNoConcept = true;
+    }
+    return;
+  }
+  const allowed = [...ctx.milestones, ...literals];
+  if (!allowed.includes(val.trim())) {
+    errors.push(`${where}: "${val.trim()}" is not a current milestone; expected one of ${allowed.join(', ')}`);
+  }
+}
+
 function validateDocument(doc, schema, opts = {}) {
   const errors = [];
   const warnings = [];
+  const ctx = { docPath: opts.docPath };
 
   // Items: count, required fields, none-allowed handling.
   for (const item of schema.items) {
@@ -675,6 +789,15 @@ function validateDocument(doc, schema, opts = {}) {
         if (f.type === 'checkbox' && !/\[[ xX]\]/.test(val)) {
           errors.push(`${label}: field "${f.label}" is not a checkbox ("[ ]" or "[x]")`);
         }
+        if (f.opts && f.opts['enum-prefix'] && !enumPrefixOk(val, f.opts['enum-prefix'])) {
+          errors.push(
+            `${label}: field "${f.label}" is "${truncate(val)}", expected it to start with one of ` +
+            `${f.opts['enum-prefix'].split(',').map((x) => x.trim()).join(', ')}`
+          );
+        }
+        if (f.opts && f.opts['values-from']) {
+          checkValuesFrom(`${label}: field "${f.label}"`, val, f.opts['values-from'], ctx, errors, warnings);
+        }
         if (f.opts && f.opts.enum) {
           const allowed = f.opts.enum.split(',').map((s) => s.trim());
           if (!allowed.includes(val)) {
@@ -697,6 +820,24 @@ function validateDocument(doc, schema, opts = {}) {
     if (!entry) {
       if (sec.required !== false) errors.push(`missing required section "${sec.name}"`);
       continue;
+    }
+    if (sec.forbid) {
+      for (const hit of forbiddenHits(entry._raw, sec.forbid)) {
+        errors.push(`section "${sec.name}": contains "${hit}", which this section may not use`);
+      }
+    }
+    // A group's headings (`### {milestone:text} Requirements`) may draw their
+    // value from a named source.
+    if (sec.group && sec.group.opts.heading && sec.group.opts['values-from']) {
+      const gh = compileHeading(sec.group.opts.heading);
+      for (const line of entry._lines) {
+        const m = gh.regex.exec(line);
+        if (!m) continue;
+        checkValuesFrom(
+          `section "${sec.name}": group heading "${line.trim()}"`,
+          m[1], sec.group.opts['values-from'], ctx, errors, warnings
+        );
+      }
     }
     for (const f of sec.fields) {
       const has = Object.prototype.hasOwnProperty.call(entry._fields, f.label);
@@ -796,7 +937,9 @@ function validateDocument(doc, schema, opts = {}) {
   // convention. A warning, not an error: repos legitimately keep specs elsewhere,
   // and the skills are told to follow an existing layout when one exists.
   if (opts.docPath && schema.outputPath) {
-    const pattern = escapeRe(schema.outputPath).replace(/\\\{slug\\\}/g, '[A-Za-z0-9._-]+');
+    const pattern = escapeRe(schema.outputPath)
+      .replace(/\\\{slug\\\}/g, '[A-Za-z0-9._-]+')
+      .replace(/\\\{n\\\}/g, '\\d+');
     if (!new RegExp(`(^|/)${pattern}$`).test(opts.docPath.replace(/\\/g, '/'))) {
       warnings.push(
         `${opts.docPath} is not at the conventional location for ${schema.id} ` +
@@ -877,7 +1020,9 @@ function applyGraphCheck(g, doc, schema, errors, warnings) {
     case 'acyclic': {
       if (!nodes) return;
       const graph = new Map();
-      for (const n of nodes) graph.set(n.id, parseRefs(n.value));
+      // Slug IDs (`### inbox-quick-capture`) are referenced by name, not number.
+      const byName = nodes.some((n) => typeof n.id === 'string');
+      for (const n of nodes) graph.set(n.id, byName ? parseNameRefs(n.value) : parseRefs(n.value));
       const state = new Map();
       const stack = [];
       const holder = g.arg.split('.')[0];
@@ -1427,4 +1572,6 @@ module.exports = {
   validateDocument,
   deriveJson,
   loadSchemas,
+  checkFormatDrift,
+  currentMilestones,
 };

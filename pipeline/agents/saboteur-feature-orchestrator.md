@@ -24,7 +24,7 @@ than re-reading the prose:
 
 ```bash
 node ~/Repositories/saboteur-labs/ai-workflows/tools/lib/check-outputs.js \
-  --doc <task list path> --schema sab.tasks/1 --json
+  --doc <task list path> --schema sab.tasks/2 --json
 ```
 
 - Exit 0 -> the JSON gives you `tasks` (each with `id`, `done_when`,
@@ -203,7 +203,7 @@ for its result, do not re-run it.
 
 ## Final report (return this to the lead)
 
-- Task list: <path> — <conforms to sab.tasks/1, or the violations that blocked entry>
+- Task list: <path> — <conforms to sab.tasks/2, or the violations that blocked entry>
 - Waves: <n waves; which ran concurrently and which lanes were merged for file conflicts>
 - Serial runs: <which tasks ran as serial runs, or "none">
 - Completed: <task ids committed, with short summaries>

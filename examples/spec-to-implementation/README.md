@@ -1,5 +1,9 @@
 # Example: spec to implementation
 
+> **Historical example.** Steps 01 and 02 show the planning prompts' output
+> before they moved to the Saboteur document structure (2026-12-05); the
+> current shapes are in the prompts and [`../../schemas/`](../../schemas/README.md).
+
 A complete worked example of taking a feature idea from rough description
 to implemented, tested code using the prompts and skills in this repo.
 

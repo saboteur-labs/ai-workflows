@@ -10,6 +10,9 @@ versions:
     - version: 1.0.0
       date: 2026-04-26
       note: Initial version
+    - version: 1.1.0
+      date: 2026-12-05
+      note: Milestone lead-in names are read by check-outputs.js as the product's milestones; a single feature now starts as a pitch
 ---
 
 # Ideate a project
@@ -159,6 +162,12 @@ Every Key Capability should appear in exactly one milestone. If a capability
 does not fit MVP, v1, or v2, note it as post-v2 backlog and consider whether
 it belongs in Key Capabilities at all — a capability that is too speculative
 to place may be a vision item, not a deliverable feature.
+
+Write each milestone as a bold lead-in on its own line (**MVP** — …). The
+lead-in names are the product's milestones from then on: the product spec
+groups requirements under them and a tool checks every milestone value
+against them, so keep each name short and unique, and do not rename one
+later except by an amendment.
 
 ### What This Is Not
 Bullet list of at least 3 things explicitly out of scope. These prevent scope
@@ -366,6 +375,7 @@ Used by the compiled Claude skill to rewrite the prompt's placeholders.
 
 ## Skill wrap-up
 
-When the concept document is ready, offer the natural next step: expand it into a
-full product spec with `/saboteur-write-product-spec`, or — for a single feature
-rather than a whole product — a feature spec with `/saboteur-write-feature-spec`.
+When the concept document is ready, offer the natural next step: expand it into
+the product spec with `/saboteur-write-product-spec`. A single new feature for a
+product that already exists starts as a pitch instead, with
+`/saboteur-write-pitch`.
