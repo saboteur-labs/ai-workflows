@@ -86,7 +86,8 @@ bottom, and open a new empty `[Unreleased]` block above it.
 - `pipeline/README.md`, `schemas/README.md`, `prompts/README.md`,
   `skills/README.md`, `tools/README.md`,
   `guides/repo-maintenance/dependency-map.md` — the above, plus a
-  "Changing a record format" coupling
+  "Changing a record format" coupling that names the four prompts carrying
+  an unchecked copy of the open-question format
 - `examples/spec-to-implementation/` — marked as a historical example; its
   steps 01 and 02 are no longer validated
 
