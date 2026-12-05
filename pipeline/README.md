@@ -42,6 +42,12 @@ approval at Gate 8 push the branch and open the PR. In both modes, decisions,
 halts, the choice of feature, the pitch and the review before merge stop the
 run.
 
+A run can also be a demo. Demo mode, chosen at Gate 0, is for showing the
+pipeline to people who use AI only in a chat app: the lead opens with a short
+orientation, explains in plain words what happened before every gate, and ends
+with a recap counted from the run. It changes what the lead says, not what the
+run does.
+
 ---
 
 ## Declaring surfaces

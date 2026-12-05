@@ -14,6 +14,12 @@ bottom, and open a new empty `[Unreleased]` block above it.
 
 ### Added
 
+- `pipeline/skills/saboteur-ship/SKILL.md` — a demo mode, chosen at Gate 0
+  beside the approval mode: an orientation for people who use AI only in a
+  chat app, a plain "What just happened" before every gate, and a recap with
+  counts taken from the run. It changes what the lead says, never what the
+  run does. `pipeline/README.md` describes it
+
 - `tools/lib/next-id.js` — prints the next free ID of a kind (`FR`, `US`,
   `OQ`, `D`, `FU`, `TD`, `RM`, `AMD`, `ADR`) for a repository, from its working
   tree and git history, so a writer never guesses one. Measured on GetWrite
