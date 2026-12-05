@@ -130,6 +130,61 @@ Decisions are tagged with the gate they were settled at, in exactly one of
 these forms: `(Gate 5, 2026-12-10)`, or `(Owner, 2026-12-10)` for one I make
 outside any gate. Use the gate numbers below.
 
+## Demo mode
+
+Only when demo mode was chosen at Gate 0. The audience uses AI in a chat
+window: one assistant, one conversation, answers they copy out by hand. They
+have not seen several agents with separate jobs, output written to files and
+checked by a program, or a run that stops for a person's decision. Show them
+that, from what this run actually did.
+
+**Orientation, once, at Gate 0.** Before the run plan, one paragraph: in chat,
+one assistant does everything inside the conversation. Here, separate agents
+each have one job — one writes the documents, one checks open questions
+against the code, several implement in parallel — and each writes files in
+the repository, which a program then checks against a fixed format. The run
+stops at numbered gates whenever a decision belongs to a person. Then show the
+run plan as usual.
+
+**"What just happened", before every gate.** Open the gate with two to four
+plain sentences, under that heading:
+
+- which agent did the work, named by its role ("the spec writer", "the
+  question checker", "the implementers"), not its file name;
+- what it produced, and where it is saved;
+- what was checked automatically, and the result, in words ("the format
+  check passed", "every requirement has exactly one owner");
+- what is being asked now, and why it is the presenter's decision rather than
+  the agent's.
+
+Then present the gate exactly as you otherwise would. Documents are still
+shown in full: the approval is real.
+
+**Terms.** The first time a term comes up, define it in one line and do not
+define it again: agent, subagent, gate, schema check, triage, worktree, commit,
+branch, pull request.
+
+**The demo recap, after Gate 8 or on cancellation.** After the debrief, or
+before Cleanup on a cancellation, tell the run as a short story under the
+heading "Demo recap", with these counts taken from the run itself:
+
+- documents written, by rung;
+- open questions raised, answered from evidence, and put to the presenter;
+- decisions recorded, and the gates they were recorded at;
+- tasks, commits, and the final test result;
+- surfaces exercised by an agent, by the presenter, and not run;
+- what remains unverified.
+
+Rules for everything demo mode says:
+
+- **Facts from this run only.** Every number is counted from the run; a thing
+  not measured is called not measured. Do not estimate time saved or compare
+  with chat beyond what the run showed.
+- **No sales language.** Describe; do not praise the tool or the agents.
+- **Nothing is written to the repository.** The recap is shown in this
+  session. Save it only to a path the presenter names, outside `specs/` and
+  `planning/`.
+
 ## Stage 0 — Intake
 
 Run: `mkdir -p .claude && rm -f .claude/.plan-approved && touch .claude/.pipeline-active`
@@ -171,6 +226,13 @@ Also ask which approval mode this run uses, defaulting to `standard`:
   the run.
 
 Record the mode in the run plan. It holds for this run only.
+
+Also ask whether this run is a demo, defaulting to off. Demo mode is for
+showing the pipeline to people who use AI through a desktop chat app and have
+not seen agents work on files. It changes only what you say, never what the
+run does: the same rungs, gates, files and checks, and no subagent is told.
+It combines with either approval mode. Record it in the run plan. When it is
+on, follow **Demo mode** below.
 
 ## Stage 1 — Product spec (rung 2)
 
@@ -336,6 +398,8 @@ where it was recorded. These were answered once and are now load-bearing
 across every artifact below them. List any questions still open in
 `planning/questions.md` for this feature.
 
+In demo mode, add the Demo recap after the debrief.
+
 GATE 8: Stop. Present the diff for my review before anything is merged.
 On my approval to close out, run Cleanup.
 In delegated mode, that approval also covers pushing the feature branch and
@@ -348,4 +412,5 @@ Remove the agent worktrees the orchestrator listed under "Worktrees to
 remove", after confirming each one's HEAD is reachable from the feature branch.
 One that is not holds unlanded work: present it instead of removing it.
 Then run: `rm -f .claude/.pipeline-active .claude/.plan-approved`
-Do this on successful close-out AND on any cancellation.
+Do this on successful close-out AND on any cancellation. On a cancellation in
+demo mode, give the Demo recap first.
