@@ -181,9 +181,27 @@ than remembered.
 | `~/.claude/testbeds/ship-testbed.md`              | By hand                | Outside this repo; no check can reach it  |
 
 Changing a rung's **path** additionally means checking
-`pipeline/hooks/pipeline-gate.sh`: it exempts `specs/` from the plan gate and
-denies everything else, so a rung that moves outside `specs/` becomes a denied
-write mid-run unless the hook moves with it.
+`pipeline/hooks/pipeline-gate.sh`: it exempts `specs/` and `planning/` from
+the plan gate and denies everything else, so a rung that moves outside them
+becomes a denied write mid-run unless the hook moves with it.
+
+### Changing a record format
+
+`skills/planning/record-formats/SKILL.md` holds the formats of the shared
+records (open questions, product decisions) and is the source of their
+schemas. The drift check compares each schema with the skill, but four
+planning prompts also restate the open-question format in their own
+`## Prompt` blocks, and those copies are checked against nothing. Change the
+format in the skill alone and the check still passes while those prompts keep
+asking for the old fields.
+
+| File to update                                         | Required / Recommended | What to change                                     |
+| ------------------------------------------------------ | ---------------------- | -------------------------------------------------- |
+| `schemas/sab.<record>.v<N>.schema`                     | **Required**           | The schema whose `format-section:` changed; a new id if it tightens |
+| `prompts/planning/*.md`                                | **Required**           | The copies of the open-question format in `write-product-spec.md` (full and low-context prompts), `write-pitch.md`, `write-requirements.md` and `write-feature-spec.md` |
+| `pipeline/agents/specs-tasks/saboteur-oq-triage.md`    | **Required**           | The entry shape it reads and the fields it writes  |
+| `pipeline/agents/specs-tasks/saboteur-spec-manager.md` | Recommended            | Schema ids it validates against                    |
+| `CHANGELOG.md`                                         | **Required**           | Add entry                                          |
 
 ### Renaming a pipeline agent
 

@@ -1,32 +1,39 @@
 ---
 title: Write a product spec from a concept document
-description: Expand a structured concept document into a full product spec — milestone-organised functional requirements, user personas, constraints, and tracked open questions. Use after ideate-project and before breaking work into features or tasks. For a single feature, use write-feature-spec instead.
+description: Expand a structured concept document into the product spec, specs/product.md — every milestone's user stories and functional requirements with product-wide IDs, user personas and constraints, with open questions raised in planning/questions.md. Use after ideate-project and before breaking the product into features. For a single feature, use write-feature-spec instead.
 skill-saves-document: true
 category: planning
 tags: [spec, planning, requirements, product, milestones, design-doc]
 context_budget: medium
 interfaces: [ide, chat, cli, api]
-output-schema: sab.product-spec/1
+output-schema: sab.product-spec/2
 versions:
     - version: 1.0.0
       date: 2026-04-26
       note: Initial version
+    - version: 2.0.0
+      date: 2026-12-05
+      note: Saboteur document structure — specs/product.md covering every milestone, no milestone scope, questions in planning/questions.md, product-wide IDs, one provenance line per requirement
 ---
 
 # Write a product spec from a concept document
 
 Expands a concept document produced by
-[`ideate-project.md`](./ideate-project.md) into a full product spec —
-milestone-organized functional requirements, user personas, constraints
-derived from the concept's caveats, and open questions with impact tracking.
+[`ideate-project.md`](./ideate-project.md) into the product spec,
+`specs/product.md`: user stories and functional requirements for every
+milestone the concept sets, user personas, and constraints derived from the
+concept's caveats. Questions the spec raises go to `planning/questions.md`,
+not into the spec.
 
 The concept document has already defined the "what and why." This prompt
-derives the "what specifically" from it: testable requirements organized by
-milestone, with non-goals and deferred work made explicit.
+derives the "what specifically" from it: testable requirements grouped by
+milestone, with non-goals and deferred work made explicit. The product spec is
+fixed once approved, so it carries no open questions or ownership, as the
+Saboteur document structure sets out.
 
 Use this immediately after `ideate-project.md` and before
-[`break-into-tasks.md`](./break-into-tasks.md). If you only need to spec a
-single feature rather than a full product, use
+[`break-into-features.md`](./break-into-features.md). If you only need to
+spec a single feature rather than a full product, use
 [`write-feature-spec.md`](./write-feature-spec.md) instead.
 
 ## When to use
@@ -35,7 +42,6 @@ single feature rather than a full product, use
   a formal spec
 - You want requirements organized by milestone (MVP / v1 / v2) rather than a
   flat list
-- You want to scope the spec to a single milestone before committing to more
 - NOT before the concept document is reviewed — speccing an unreviewed concept
   propagates its assumptions into requirements
 - NOT for a single feature with no milestone structure — use
@@ -51,32 +57,30 @@ single feature rather than a full product, use
 | IDE       | Good fit — produce the spec file directly in the project and link it from the concept document.                    |
 | Chat      | Works well for iterative refinement of individual sections after the initial draft.                                |
 | CLI       | Pipe the concept document via stdin: `cat concept.md \| your-model-cli --prompt write-product-spec.md`            |
-| API       | Pass the concept document as a variable; parse the milestone requirements sections for downstream task automation. |
+| API       | Pass the concept document as a variable; validate the result with `check-outputs.js --schema sab.product-spec/2`.  |
 
 ## Prompt
 
 ```
 You are a product spec writer. Your input is a structured concept document
-produced by the ideate-project prompt. Your goal is to expand it into a
-full product spec — a document a team can use to design, estimate, and
-build the product.
+produced by the ideate-project prompt. Your goal is to expand it into the
+product spec, specs/product.md — the record of what the product was approved
+to be, which a team designs, estimates, and builds from.
 
 The concept document has already defined the "what and why." Your job is to
-derive specific, testable functional requirements from it and organise them
-by milestone into a reviewable spec. Do not add capabilities that were not
-in the concept document — if something seems missing, add it as an open
-question.
+derive specific, testable functional requirements from it and group them by
+milestone. Do not add capabilities that were not in the concept document — if
+something seems missing, raise it as a question (see "Questions" below).
 
 Concept document:
 <concept_document>
 {{CONCEPT_DOCUMENT}}
 </concept_document>
 
-{{#if MILESTONE_SCOPE}}
-Scope this spec to the following milestone(s) only: {{MILESTONE_SCOPE}}.
-State the scope at the top of the document. Requirements for other milestones
-move to Out of Scope (Deferred).
-{{/if}}
+Cover every milestone the concept sets (its Feature Milestones lead-ins, as
+changed by any approved amendments in specs/amendments/). Never scope the
+spec to some of them: narrowing work to one milestone happens later, when the
+product is broken into features.
 
 Produce the spec using the following structure:
 
@@ -84,9 +88,9 @@ Produce the spec using the following structure:
 
 # Product Spec: [Title from concept document]
 
-**Milestone scope:** [All milestones — MVP / v1 / v2 | or the specified scope]
 **Status:** Draft
-**Source concept:** [Working title from concept document]
+**Source concept:** [link to specs/concept.md]
+**Decisions:** [link to specs/product.decisions.md]
 
 ## Overview
 One paragraph. What is this product and what problem does it solve?
@@ -100,8 +104,7 @@ Derive from the concept's Key Capabilities and value proposition.
 
 ## Non-goals
 Bullet list of explicit exclusions. Draw from the concept's "What This Is
-Not" section. Add milestone boundary exclusions where relevant — for example,
-if scoped to MVP, note that v1 features are explicitly out of scope.
+Not" section.
 
 ## Users
 For each user type from the concept's Target Audience:
@@ -112,28 +115,27 @@ For each user type from the concept's Target Audience:
 **Success looks like:** [How they know the product is working]
 
 ## User Stories
-Group by user type. Derive 1–2 stories per Key Capability from the concept.
-Prefix each with a stable ID, numbered from 1 with no gaps and continuous
-across user types:
 
-"US-1: As a [user type], I want to [action] so that [outcome]. [MVP]"
+Group by milestone, under a heading per milestone, using the concept's
+milestone names exactly:
 
-Include only stories in scope for the specified milestone(s). Tag each with
-the milestone it belongs to: [MVP], [v1], or [v2].
+### [Milestone name]
+Derive 1–2 stories per Key Capability. Prefix each with a product-wide ID:
+
+- US-1: As a [user type], I want to [action] so that [outcome].
 
 ## Functional Requirements
 
-Organise by milestone. For each milestone in scope:
-
 ### [Milestone name] Requirements
-Numbered list of specific, testable requirements, each prefixed with a stable
-ID. Number FRs from 1 with no gaps, continuing across milestone groups — do
-not restart numbering at each milestone.
+Numbered list of specific, testable requirements, each prefixed with a
+product-wide ID, one group per milestone.
 - Each requirement must be independently verifiable.
 - Use MUST, SHOULD, or MAY (RFC 2119).
 - Map each requirement to a user story: e.g., "FR-4: Users MUST be able to X. [US-3]"
 - Do not include implementation details.
-- If an open question blocks a requirement, mark it: [BLOCKED: OQ-N]
+- Follow each requirement with one indented line saying where it came from,
+  without restating evidence: "   Source: concept, Key Capabilities." or
+  "   Source: owner, Gate 1, 2026-11-09."
 
 ## Constraints
 Bullet list of hard constraints the implementation must respect. Derive from:
@@ -143,31 +145,42 @@ Bullet list of hard constraints the implementation must respect. Derive from:
 - Any platform, accessibility, or integration constraints stated in user
   stories
 
-## Open Questions
-Carry over unresolved questions from the concept document's Open Questions
-section. Add any new questions surfaced during speccing. For each:
-
-**OQ-N: [Question]**
-**Impact:** [Which requirement(s) or section this blocks or changes]
-**Owner:** [The role — not a person — who should answer this]
-
 ## Out of Scope (Deferred)
-Bullet list of capabilities from the concept document not covered by this
-spec. Tag with the milestone they belong to:
-"[v2] — [feature or capability description]"
+Bullet list of capabilities from the concept document that no milestone
+covers, each with one line on why.
 
 ---
+
+IDs:
+- US-N and FR-N are product IDs, numbered across the whole product and never
+  reused. In a new product, number each from 1. If the repository already has
+  numbered requirements or stories (in git history too), take the next free
+  numbers from the next-id script in an ai-workflows checkout
+  (`node <ai-workflows>/tools/lib/next-id.js FR --count N --repo .`) rather
+  than counting yourself. If you cannot run it (no shell, or no ai-workflows checkout), ask me
+  for the next free numbers; never count them yourself.
+
+Questions:
+- The spec holds no open questions. Raise each in planning/questions.md
+  under "## Product", in this form, taking OQ numbers the same way:
+
+  ### OQ-N: [Question]
+  - Concerns: [link to specs/product.md]
+  - Raised: [where and when, e.g. Gate 1, 2026-11-09]
+  - Impact: [which requirement(s) or section this decides]
+
+- Carry over the concept's unresolved Open Questions there too.
+- If a question would make a requirement unwritable, write the requirement as
+  far as it can be written and name the question in its Source line.
 
 Rules for the entire spec:
 - Every functional requirement must be testable. "The system should be
   responsive" is not a requirement. "The dashboard MUST load within 2 seconds
   on a 10 Mbps connection" is.
 - Derive everything from the concept document. If a requirement is not
-  supported by the concept, add an open question instead of inventing scope.
-- If the concept's Open Questions would make a requirement unwritable,
-  write the requirement as a placeholder and mark it [BLOCKED: OQ-N].
-- Keep the spec under 1500 words. If more is needed, the scope is likely too
-  wide — consider speccing one milestone at a time using {{MILESTONE_SCOPE}}.
+  supported by the concept, raise a question instead of inventing scope.
+- Keep provenance to one line per requirement; evidence belongs in
+  specs/research/.
 ```
 
 ### Placeholders
@@ -175,7 +188,6 @@ Rules for the entire spec:
 | Placeholder            | Description                                                                | Required | Example                                                    |
 | ---------------------- | -------------------------------------------------------------------------- | -------- | ---------------------------------------------------------- |
 | `{{CONCEPT_DOCUMENT}}` | The full concept document output from `ideate-project.md`                 | Yes      | _(paste full concept document)_                            |
-| `{{MILESTONE_SCOPE}}`  | Optional. Limit the spec to one or more milestones. Omit for all three.   | No       | `MVP`, `MVP and v1`, `v2 only`                             |
 
 
 ## Low-context variant
@@ -185,31 +197,25 @@ consumed significant context.
 
 Changes from the full prompt:
 - The Users section is reduced to one line per user type
-- User story milestone tags are omitted
 - Requirement-to-story mapping is omitted
-- Open Questions omit the Owner field
-- Word limit reduced to 1000 words
 
 ```
-You are a product spec writer. Expand the following concept document into a
-product spec with testable, milestone-organized functional requirements. Do
-not add capabilities that are not in the concept document.
+You are a product spec writer. Expand the following concept document into
+specs/product.md, with testable requirements for every milestone the concept
+sets. Do not add capabilities that are not in the concept document.
 
 Concept document:
 <concept_document>
 {{CONCEPT_DOCUMENT}}
 </concept_document>
 
-{{#if MILESTONE_SCOPE}}
-Scope to: {{MILESTONE_SCOPE}} only.
-{{/if}}
-
 Produce the spec with these sections:
 
 # Product Spec: [Title]
 
-**Milestone scope:** [All / specified scope]
 **Status:** Draft
+**Source concept:** [link]
+**Decisions:** [link to specs/product.decisions.md]
 
 ## Overview
 One paragraph — what it is and what problem it solves.
@@ -218,56 +224,55 @@ One paragraph — what it is and what problem it solves.
 4–6 verifiable outcomes, not tasks.
 
 ## Non-goals
-From "What This Is Not" in the concept, plus milestone boundary exclusions.
+From "What This Is Not" in the concept.
 
 ## Users
 One line per user type: who they are and their key need.
 
 ## User Stories
-1–2 stories per Key Capability. "As a [user], I want [action] so that [outcome]."
-In-scope stories only.
+One "### [Milestone]" heading per milestone, then
+"- US-N: As a [user], I want to [action] so that [outcome]."
 
 ## Functional Requirements
-Organised by milestone. Numbered, testable. Use MUST / SHOULD / MAY.
-Mark blocked requirements [BLOCKED: OQ-N].
+One "### [Milestone] Requirements" heading per milestone, then numbered,
+testable "FR-N:" requirements using MUST / SHOULD / MAY, each followed by an
+indented one-line "Source:".
 
 ## Constraints
 Hard constraints derived from the concept's Caveats & Pitfalls and
 Technical Considerations.
 
-## Open Questions
-From the concept's Open Questions plus any new ones.
-**OQ-N:** [Question] — **Impact:** [what it blocks]
-
 ## Out of Scope (Deferred)
-Capabilities not in this spec's scope, tagged [MVP] / [v1] / [v2].
+Capabilities no milestone covers.
 
-Keep the spec under 1000 words.
+Raise questions in planning/questions.md under "## Product" as
+"### OQ-N: [Question]" with "- Concerns:", "- Raised:" and "- Impact:"
+lines, never in the spec. Take FR, US and OQ numbers from next-id.js when the
+repository already has some (or ask me for them if you cannot run it);
+otherwise start at 1.
 ```
 
 ## Notes & tips
 
 - If the concept document has open questions that block core requirements,
-  resolve them before running this prompt — or set expectations that the spec
-  will have `[BLOCKED]` markers that need follow-up.
+  resolve them before running this prompt. Unresolved ones land in
+  `planning/questions.md`, and each answer is recorded in
+  `specs/product.decisions.md` before the spec is approved.
 - The Constraints section is frequently skipped in specs written from scratch.
   Since the concept document's Caveats & Pitfalls feed directly into it,
   review that section when reviewing the spec: each caveat should appear
   either as a constraint, a non-goal, or an open question.
-- Use `{{MILESTONE_SCOPE}}` to produce lightweight, focused specs. A
-  milestone-scoped spec is easier to review and task-break than a full
-  three-milestone spec. Common flow: spec MVP first → review → spec v1 once
-  MVP ships.
+- The spec always covers every milestone. Narrowing to one milestone is done
+  at breakdown, where each feature takes the milestone of the requirements it
+  owns. Requirements found later never go into `product.md`: they go in a
+  feature's requirements file, or an amendment.
 - The word limit is a forcing function, not a formatting rule. If the spec
   runs long, it usually means either the scope is too large or requirements
   are being written at the wrong level of detail (too much implementation
   detail, or conversely too abstract to be testable).
-- The output of this prompt is the natural input for:
-  [`planning/break-into-tasks.md`](./break-into-tasks.md) (task breakdown) and
-  [`planning/estimate-complexity.md`](./estimate-complexity.md) (effort sizing).
-  To split the spec into independently shippable, branch-sized units first,
-  run [`planning/break-into-features.md`](./break-into-features.md) and then
-  break each feature into tasks separately.
+- The output of this prompt is the input for
+  [`planning/break-into-features.md`](./break-into-features.md), which writes
+  `planning/index.md` and assigns every requirement to one feature.
 - Related prompts:
   [`planning/ideate-project.md`](./ideate-project.md),
   [`planning/write-feature-spec.md`](./write-feature-spec.md),
@@ -280,14 +285,15 @@ Keep the spec under 1000 words.
 Used by the compiled Claude skill to rewrite the prompt's placeholders.
 
 - `CONCEPT_DOCUMENT`: the concept document from this conversation or a file the user references
-- `MILESTONE_SCOPE`: a milestone scope
 
 ## Skill wrap-up
 
-1. If the spec has open questions that block core requirements, resolve them
-   interactively before saving: for each, present 3–5 options with brief pros and
-   cons, and wait for the user to choose (they may defer any). Update the spec
-   with the resolutions.
-2. After the spec is saved, offer the natural next step: split it into
-   independently shippable features with `/saboteur-break-into-features`, or break
-   it straight into tasks with `/saboteur-break-into-tasks`.
+1. If the spec raised questions that block core requirements, offer to resolve
+   them interactively before saving: for each, present 3–5 options with brief
+   pros and cons, and wait for the user to choose (they may defer any). For
+   each answer, edit the affected requirements in place, record the decision in
+   `specs/product.decisions.md` tagged `(Owner, YYYY-MM-DD)`, point each
+   requirement's Source line at it, and remove the question from
+   `planning/questions.md`.
+2. After the spec is saved, offer the next step: break the product into
+   features with `/saboteur-break-into-features`.

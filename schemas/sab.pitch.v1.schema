@@ -1,0 +1,29 @@
+schema: sab.pitch/1
+doc: pitch
+prompt: prompts/planning/write-pitch.md
+output-path: specs/features/{slug}/{slug}.pitch.md
+
+# A small concept for one feature, written with the owner and fixed once
+# approved. It holds no requirements: MUST, SHOULD, MAY and FR/US IDs are
+# rejected in the sections that describe the feature.
+
+section Header | required
+  heading: # {title:text}: pitch
+  field: Index entry | required | text
+section Problem and value | required
+  heading: ## Problem and value
+  forbid: MUST,SHOULD,MAY,FR-,US-
+section Who it is for | required
+  heading: ## Who it is for
+  forbid: MUST,SHOULD,MAY,FR-,US-
+section Core idea | required
+  heading: ## Core idea
+  forbid: MUST,SHOULD,MAY,FR-,US-
+section Key capabilities | required
+  heading: ## Key capabilities
+  list: bullet | min:1 | max:7
+  forbid: MUST,SHOULD,MAY,FR-,US-
+section What it is not | required
+  heading: ## What it is not
+  list: bullet | min:1
+  forbid: MUST,SHOULD,MAY,FR-,US-

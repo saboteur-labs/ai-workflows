@@ -1,0 +1,19 @@
+schema: sab.questions/1
+doc: questions
+skill: skills/planning/record-formats/SKILL.md
+format-section: ## Questions format
+output-path: planning/questions.md
+
+# Every open question, product-wide, grouped under "## Product" or a feature's
+# slug. Entries leave when answered, so the file may be empty and OQ IDs are
+# unique but never sequential. Raised is a decision tag without parentheses.
+
+item Question | min:0
+  heading: ### OQ-{id:int}: {title:text}
+  fields: bullet
+  field: Concerns | required | text
+  field: Raised | required | tag:decision-bare
+  field: Impact | required | text
+
+graph
+  unique: Question.id

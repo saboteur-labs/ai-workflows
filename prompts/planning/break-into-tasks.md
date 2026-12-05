@@ -6,7 +6,7 @@ category: planning
 tags: [tasks, breakdown, planning, estimation, sprint, kanban]
 context_budget: low
 interfaces: [ide, chat, cli, api]
-output-schema: sab.tasks/1
+output-schema: sab.tasks/2
 versions:
     - version: 1.0.0
       date: 2026-03-17
@@ -17,6 +17,9 @@ versions:
     - version: 1.2.0
       date: 2026-11-20
       note: Done conditions for user-facing tasks name the project's target surfaces
+    - version: 2.0.0
+      date: 2026-12-05
+      note: Saboteur document structure — the task list is <feature>.tasks.md beside its spec, scoped to the spec's SR-N requirements, with per-task results in research/experiments/
 ---
 
 # Break a spec into tasks
@@ -68,15 +71,15 @@ Rules for each task:
    that is unambiguously true or false.
 3. Tasks must be ordered by dependency — a task that depends on another
    comes after it.
-4. Do not create tasks for things outside the spec's functional requirements.
-   Non-goals stay non-goals.
+4. Do not create tasks for things outside the spec's requirements (its SR-N
+   list, or a product spec's FR-N list). Non-goals stay non-goals.
 5. List concrete file paths under Files, never a bare directory. A directory
    entry overlaps every file beneath it, so every task touching that directory
    is forced to run one at a time.
 6. Do not list one shared log or notebook file (an experiments log, a
    verification record) in the Files of tasks that do not depend on each other.
    Have each task record its results in its own file instead, e.g.
-   `experiments/task-7.md`. Two tasks editing one file cannot run at the same
+   `research/experiments/task-7.md` in the feature's folder. Two tasks editing one file cannot run at the same
    time, even when the file only collects results.
 7. Depend only on what a task actually needs. If task B needs only the types or
    signatures task A defines, split out a small interface task both depend on,
@@ -161,9 +164,10 @@ Then use the summary as `{{SPEC}}` in the main prompt.
 - The task list is the natural input for a `human-in-the-loop` review gate
   before implementation begins. Reorder or split tasks at this point — it's
   cheaper than discovering the wrong order mid-implementation.
-- The input here can be a single feature spec, a full product spec, or one
-  feature from [`planning/break-into-features.md`](./break-into-features.md).
-  Running it per feature gives you one task list (and one branch) per feature.
+- The input here is usually one feature's spec,
+  `specs/features/<feature>/<feature>.spec.md`; the task list is saved beside
+  it as `<feature>.tasks.md`. Running it per feature gives you one task list
+  (and one branch) per feature.
 - Related prompts:
   [`planning/write-feature-spec.md`](./write-feature-spec.md),
   [`planning/break-into-features.md`](./break-into-features.md),

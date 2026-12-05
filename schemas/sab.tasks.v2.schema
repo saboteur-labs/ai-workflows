@@ -1,10 +1,13 @@
-schema: sab.tasks/1
+schema: sab.tasks/2
 doc: task-list
 prompt: prompts/planning/break-into-tasks.md
-output-path: specs/features/{slug}/tasks.md
+output-path: specs/features/{slug}/{slug}.tasks.md
 
 # Consumed by an automated implementation runner, which parses the task graph
 # to order work and gate progress on "Done when".
+#
+# Replaces sab.tasks/1, whose fields it keeps: the task list moved from
+# specs/features/{slug}/tasks.md to {slug}.tasks.md beside the feature's spec.
 
 item Task | min:1
   heading: ### Task {id:int}: {title:text}

@@ -63,22 +63,24 @@ someone had decided it.
 
 `saboteur-ship` climbs these rungs, deriving each from the one above:
 
-| Rung | Artifact     | Path                              | Schema               |
-| ---- | ------------ | --------------------------------- | -------------------- |
-| 1    | Concept      | `specs/concept.md`                | —                    |
-| 2    | Product spec | `specs/product/{slug}.md`         | `sab.product-spec/1` |
-| 3    | Feature list | `specs/product/{slug}.features.md`| `sab.features/1`     |
-| 4    | Feature spec | `specs/features/{slug}.md`        | `sab.feature-spec/1` |
-| 5    | Task list    | `specs/features/{slug}/tasks.md`  | `sab.tasks/1`        |
-| 6    | Implementation | source                          | —                    |
+| Rung | Artifact       | Path                                           | Schema                |
+| ---- | -------------- | ---------------------------------------------- | --------------------- |
+| 1    | Concept        | `specs/concept.md`                             | —                     |
+| 2    | Product spec   | `specs/product.md`                             | `sab.product-spec/2`  |
+| 3    | Feature index  | `planning/index.md`                            | `sab.feature-index/1` |
+| 4    | Pitch          | `specs/features/{slug}/{slug}.pitch.md`        | `sab.pitch/1`         |
+| 5    | Requirements   | `specs/features/{slug}/{slug}.requirements.md` | `sab.requirements/1`  |
+| 6    | Feature spec   | `specs/features/{slug}/{slug}.spec.md`         | `sab.feature-spec/2`  |
+| 7    | Task list      | `specs/features/{slug}/{slug}.tasks.md`        | `sab.tasks/2`         |
+| 8    | Implementation | source                                         | —                     |
 
 **Onboarding targets rungs 1–3 only.** Those are the durable, product-level
 artifacts a run reads on the way in, and their absence is what makes every
-future run stumble. Rungs 4 and 5 are per-feature and are produced by the run
-that ships that feature — backfilling a feature spec and a task list for code
-that already shipped is archaeology, not onboarding.
+future run stumble. Rungs 4 to 7 are per-feature and are produced by the run
+that ships that feature — backfilling a pitch, requirements, a feature spec and
+a task list for code that already shipped is archaeology, not onboarding.
 
-Backfill a rung 4 or 5 artifact only when the human asks for it explicitly, and
+Backfill a rung 4 to 7 artifact only when the human asks for it explicitly, and
 say plainly that it documents work already done rather than work about to start.
 
 ---
@@ -143,8 +145,9 @@ Cross-check rung 3 against rung 2 when both exist:
 
 ```sh
 node ~/Repositories/saboteur-labs/ai-workflows/tools/lib/check-outputs.js \
-  --doc specs/product/{slug}.features.md --schema sab.features/1 \
-  --against specs/product/{slug}.md
+  --doc planning/index.md --schema sab.feature-index/1 \
+  --against specs/product.md $(git ls-files -co --exclude-standard \
+    'specs/features/*/*.requirements.md' 'specs/amendments/*.md')
 ```
 
 This is the check that catches a feature list which has drifted from the spec it
@@ -303,11 +306,12 @@ that it was inferred from an existing codebase.
 
 **Rung 2, a missing or invalid product spec.** Delegate to
 `saboteur-spec-manager`: run `saboteur-write-product-spec` against the concept,
-saving to `specs/product/{slug}.md`. Validate against `sab.product-spec/1`.
+saving to `specs/product.md`. Validate against `sab.product-spec/2`.
 
 For an existing product, the spec has to cover behaviour that already ships as
 well as what comes next. The schema groups functional requirements under
-`### {milestone} Requirements` headings, so use a milestone that names the
+`### {milestone} Requirements` headings and checks each milestone against the
+concept's Feature Milestones, so the concept needs a milestone that names the
 distinction — `Shipped`, then whatever is planned. A product spec that describes
 only the future silently un-specifies everything the repository already does,
 and the next feature list will not account for it.
@@ -324,10 +328,10 @@ by implication.
 
 **Rung 3, a missing or invalid feature list.** Delegate to
 `saboteur-spec-manager`: run `saboteur-break-into-features` against the product
-spec, saving to `specs/product/{slug}.features.md`. Validate against
-`sab.features/1`, and cross-check with `--against` the product spec.
+spec, writing `planning/index.md`. Validate against `sab.feature-index/1`,
+with the coverage cross-check above.
 
-Mark the features that already ship. The list's job here is to make the next
+Mark the features that already ship (`- Status: shipped`). The list's job here is to make the next
 run's Gate 2 a real choice, and a list that offers already-built features as
 candidates makes it a worse one.
 
@@ -364,7 +368,7 @@ Offer the next step: `/saboteur-ship <the next feature>`.
 
 - **It does not run the pipeline.** It writes no feature spec, no task list, and
   no code.
-- **It does not backfill rungs 4 and 5** unless asked. See "The ladder" above.
+- **It does not backfill rungs 4 to 7** unless asked. See "The ladder" above.
 - **It does not audit `sab.follow-up-work/1` documents.** Deferred-work records
   are produced by `implement-feature`; their absence does not block a run.
 - **It does not touch repository conventions beyond the pipeline's needs** —

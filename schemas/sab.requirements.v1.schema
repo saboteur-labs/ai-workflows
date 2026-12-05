@@ -1,0 +1,28 @@
+schema: sab.requirements/1
+doc: requirements
+prompt: prompts/planning/write-requirements.md
+output-path: specs/features/{slug}/{slug}.requirements.md
+
+# Only what the feature adds to the product's requirements, with product-wide
+# IDs, so IDs are unique but need not start at 1. What the feature owns is
+# listed once, in its planning/index.md entry, which the header links. A
+# "Supersedes FR-n" line retires a requirement for sab.feature-index/1's
+# coverage check. Fixed once approved; no open questions.
+
+section Header | required
+  heading: # {title:text}: requirements
+  field: Index entry | required | text
+  field: Pitch | required | text
+section User stories | required
+  heading: ## User stories
+  list: bullet | min:0 | id:US-{n:int} | match:As a .+, I want to .+ so that .+ | empty-literal:None added.
+section Functional requirements | required
+  heading: ## Functional requirements
+  list: numbered | min:0 | id:FR-{n:int} | match:\b(MUST\|SHOULD\|MAY)\b | empty-literal:None added.
+section Decisions | required
+  heading: ## Decisions
+  list: bullet | min:0 | tag:decision | empty-literal:None.
+
+graph
+  unique: FR.id
+  unique: US.id
