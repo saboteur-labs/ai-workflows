@@ -20,6 +20,9 @@ versions:
     - version: 2.0.0
       date: 2026-12-05
       note: Saboteur document structure — the task list is <feature>.tasks.md beside its spec, scoped to the spec's SR-N requirements, with per-task results in research/experiments/
+    - version: 2.0.1
+      date: 2026-12-06
+      note: Files paths in backticks, the only form the task graph reads
 ---
 
 # Break a spec into tasks
@@ -75,7 +78,9 @@ Rules for each task:
    list, or a product spec's FR-N list). Non-goals stay non-goals.
 5. List concrete file paths under Files, never a bare directory. A directory
    entry overlaps every file beneath it, so every task touching that directory
-   is forced to run one at a time.
+   is forced to run one at a time. Write each path in backticks: the task
+   graph reads only backticked paths, so an unquoted one is invisible to
+   conflict detection.
 6. Do not list one shared log or notebook file (an experiments log, a
    verification record) in the Files of tasks that do not depend on each other.
    Have each task record its results in its own file instead, e.g.
@@ -99,7 +104,7 @@ Output format — one entry per task:
 
 ### Task N: [short title]
 **What:** [one sentence — what this task produces]
-**Files:** [files to create or modify, or "TBD if unknown"]
+**Files:** [each path in backticks, e.g. `src/a.js`, `test/a.test.js`; or "TBD if unknown"]
 **Done when:** [specific, verifiable condition]
 **Depends on:** [task numbers this task requires, or "none"]
 **Estimate:** [your estimate for this task, in the granularity unit given above]

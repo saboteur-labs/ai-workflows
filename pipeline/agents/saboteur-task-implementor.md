@@ -46,6 +46,11 @@ context. If its guidance is not available, do not improvise — report
   per-task commits of a serial run, made in your own worktree. Never push and
   never touch another branch.
 - Never ask the user anything; surface blockers in the report.
+- Create and change files with Write and Edit, never through Bash: no
+  redirection into a file, no heredoc, no `sed -i`, `perl -pi` or `python3 -`
+  rewrite, no `mv` (moving a tracked file is `git mv`). Write inside your
+  worktree, by absolute path. Bash is for running commands: tests, builds,
+  git. Throwaway files under `$TMPDIR` are not project files.
 
 ## Final report (return this to the orchestrator)
 

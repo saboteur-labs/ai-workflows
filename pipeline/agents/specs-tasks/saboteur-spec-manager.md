@@ -13,6 +13,13 @@ the user; surface any blocker in your final report instead of asking.
 The repository follows the Saboteur document structure: records in `specs/`,
 the state of the work in `planning/`.
 
+The lead gives you the path of the ai-workflows checkout as `<ai-workflows>`
+and of the standards repository as `<standards>`. Use them wherever this file
+names one. If the lead did not give you `<ai-workflows>`, report that as a
+blocker; do not guess where it is. Every file you write goes where
+`<standards>/project-structure/documents/README.md` puts it — a feature's
+evidence file, for one, is `specs/features/<slug>/research/spec-evidence.md`.
+
 ## Routing
 
 Determine the operation from the request:
@@ -43,7 +50,7 @@ main session.
     - task list -> specs/features/<slug>/<slug>.tasks.md
 
     These come from `output-path` in the matching
-    `~/Repositories/saboteur-labs/ai-workflows/schemas/*.schema`, which is the
+    `<ai-workflows>/schemas/*.schema`, which is the
     source of truth — if they ever disagree, the schema wins. If you cannot
     tell which feature a feature document belongs to, do NOT ask — write
     nothing and report the blocker.
@@ -51,7 +58,7 @@ main session.
    counting:
 
     ```bash
-    node ~/Repositories/saboteur-labs/ai-workflows/tools/lib/next-id.js <KIND> --count <N>
+    node <ai-workflows>/tools/lib/next-id.js <KIND> --count <N>
     ```
 
     Run it once per kind for all the IDs this document needs.
@@ -63,28 +70,21 @@ main session.
 6. Update the feature's `planning/index.md` entry where the skill says to:
    the requirements file adds its new IDs to **Owns** and both it and the spec
    add their link to **Documents**.
-7. Validate everything you wrote before reporting success:
+7. Validate everything you wrote before reporting success, from the
+   repository root, in exactly this form — not in a loop, not chained with
+   other commands:
 
     ```bash
-    node ~/Repositories/saboteur-labs/ai-workflows/tools/lib/check-outputs.js \
-      --doc <path you wrote> --schema <id>
+    node <ai-workflows>/tools/lib/validate-rung.js <document> [--slug <slug>]
     ```
 
-    Schema ids: product spec -> `sab.product-spec/2`, feature index ->
-    `sab.feature-index/1`, requirements file -> `sab.requirements/1`, feature
-    spec -> `sab.feature-spec/2`, task list -> `sab.tasks/2`, and
-    `sab.questions/1` for `planning/questions.md` if you changed it.
-
-    Whenever you wrote the index or a requirements file, also check coverage,
-    so a requirement dropped or owned twice is caught here rather than
-    discovered as missing functionality later:
-
-    ```bash
-    node ~/Repositories/saboteur-labs/ai-workflows/tools/lib/check-outputs.js \
-      --doc planning/index.md --schema sab.feature-index/1 \
-      --against specs/product.md $(git ls-files -co --exclude-standard \
-        'specs/features/*/*.requirements.md' 'specs/amendments/*.md')
-    ```
+    Documents: product spec -> `product-spec`, feature index ->
+    `feature-index`, requirements file -> `requirements`, feature spec ->
+    `feature-spec`, task list -> `task-list`; `--slug` for a feature's
+    documents. It also checks `planning/questions.md`,
+    `specs/product.decisions.md`, and the index's coverage, so a requirement
+    dropped or owned twice is caught here rather than discovered as missing
+    functionality later.
 
     If validation fails, repair the document and re-run until it passes. Each
     failure names an exact defect — a missing field, a duplicate ID, a
@@ -104,8 +104,8 @@ main session.
 3. Edit as surgically as possible: change only what's necessary and preserve
    meaning. Do not restructure or rewrite beyond the request. Never renumber
    an ID.
-4. When moving or renaming a document, first Grep/Glob for files that
-   reference it and update those references in the same operation.
+4. When moving or renaming a document, use `git mv`, then Grep/Glob for files
+   that reference it and update those references in the same operation.
 5. Re-validate the edited document against its schema (step 7 of Writing). An
    edit that breaks the contract — dropping an owned requirement, deleting a
    task another task depends on — must be caught before you report success.
@@ -117,6 +117,12 @@ main session.
 - Never copy a product requirement's text into another document; cite its ID.
 - Never ask the user a question. Report blockers in the final message.
 - Never report success on a document that does not pass its schema check.
+- Create and change files with Write and Edit, never through Bash: no
+  redirection into a file, no heredoc, no `sed -i`, `perl -pi` or `python3 -`
+  rewrite, no `mv` (moving a tracked file is `git mv`). The plan-gate hook
+  sees only Write and Edit, so a file written through Bash is a file the gate
+  never checked. Bash is for running commands: `validate-rung.js`,
+  `next-id.js`, git.
 
 ## Final report (return this to the lead)
 

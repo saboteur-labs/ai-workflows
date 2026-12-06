@@ -39,7 +39,7 @@ New skill? Use [`../templates/skill-template.md`](../templates/skill-template.md
 | ------------------------------------------------------------------ | ------ | ------------------------------------------------------------ |
 | [`planning/spec-writer/`](./planning/spec-writer/)                 | low    | Write and refine feature specs through an iterative dialogue |
 | [`planning/spec-writer-minimal/`](./planning/spec-writer-minimal/) | low    | Low-context variant of spec-writer                           |
-| [`planning/record-formats/`](./planning/record-formats/)           | low    | Formats of open questions and product decisions, and how to take product-wide IDs (with or without the next-id script) |
+| [`planning/record-formats/`](./planning/record-formats/)           | low    | Formats of open questions and product decisions, how answering one clears it (and its heading, once empty), and how to take product-wide IDs (with or without the next-id script) |
 
 ## documentation/
 
@@ -81,7 +81,7 @@ one skill does not justify the flag.
 
 | Skill                                                | Budget | Description                                                                 |
 | ---------------------------------------------------- | ------ | --------------------------------------------------------------------------- |
-| [`saboteur-onboard-pipeline/`](./saboteur-onboard-pipeline/) | medium | Bring a repo that predates the pipeline up to the ladder state a run expects |
+| [`saboteur-onboard-pipeline/`](./saboteur-onboard-pipeline/) | medium | Bring a repo that predates the pipeline up to the ladder state a run expects; finds the ai-workflows checkout it validates with from its own install |
 
 ## observability
 

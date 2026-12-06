@@ -14,6 +14,20 @@ bottom, and open a new empty `[Unreleased]` block above it.
 
 ### Added
 
+- `tools/lib/validate-rung.js` — validates one saboteur-ship rung in one fixed
+  command: the named document at its schema's `output-path:`, then
+  `planning/questions.md`, `specs/product.decisions.md` and the index's
+  coverage when they exist. In the testbed-alpha run (2026-12-06) 28 of 116
+  Bash calls were hand-composed validation, all compound, and three failed
+  because zsh does not split `set -- $a`. Tests in `validate-rung.test.js`,
+  run by `check_outputs.sh`
+
+- `tools/lib/check-outputs.js` — a task whose `Files:` names no path in
+  backticks is a warning: the task graph reads only backticked paths, so such a
+  task is invisible to conflict detection. With `--json`, which the
+  orchestrator uses, warnings still exit 0, so it does not stop a run; the lead
+  shows the warning at Gate 6. First tests for the task graph's path reading
+
 - `pipeline/skills/saboteur-ship/SKILL.md` — a demo mode, chosen at Gate 0
   beside the approval mode: an orientation for people who use AI only in a
   chat app, a plain "What just happened" before every gate, and a recap with
@@ -66,6 +80,48 @@ bottom, and open a new empty `[Unreleased]` block above it.
 
 ### Changed
 
+- `pipeline/skills/saboteur-ship/SKILL.md` — fixes from the testbed-alpha run
+  (2026-12-06):
+  - Stage 0 locates the ai-workflows and standards repositories (`<ai-workflows>`,
+    `<standards>`), asks when it cannot, and passes them to the agents; no path
+    on one machine is named
+  - Stage 0 adds the pipeline's own `.gitignore` lines (the two markers and
+    `.claude/worktrees/`) before the markers exist
+  - Gate 0 no longer offers to skip rungs 2 and 3, which every later rung
+    depends on; `defaults` accepts both remaining questions. A repo with
+    features but no product spec is pointed to `saboteur-onboard-pipeline`
+  - placement follows the document structure, and before acting on an answer
+    that departs from it the lead says what that costs
+  - validation is one `validate-rung.js` call per stage
+  - after recording answers that changed an artifact, the lead shows the
+    changes before asking for approval
+  - Cleanup removes worktrees whose commits landed as patch-identical
+    cherry-picks without asking
+  - files are created and changed with Write and Edit only (added to
+    `allowed-tools`): the plan-gate hook sees only those two tools
+- `pipeline/agents/specs-tasks/saboteur-spec-manager.md`,
+  `saboteur-oq-triage.md`, `saboteur-feature-orchestrator.md` — take the
+  repository paths from the lead; validate with `validate-rung.js` (the
+  orchestrator keeps `check-outputs.js --json`); never write files through
+  Bash. Triage removes a question heading once it is empty. The orchestrator
+  no longer updates `Done:` checkboxes, which it could only do through Bash
+- `pipeline/agents/saboteur-task-implementor.md`,
+  `maintenance-upkeep/saboteur-scribe.md` — never write files through Bash
+- `skills/planning/record-formats/SKILL.md` (1.1) — answering the last
+  question under a heading removes the heading
+- `skills/saboteur-onboard-pipeline/SKILL.md` (1.1) — finds the ai-workflows
+  checkout from its own install, or asks, instead of a fixed path
+- `prompts/planning/write-feature-spec.md` (2.0.1) — the evidence file's full
+  path, `specs/features/<feature>/research/spec-evidence.md`; the testbed run
+  moved it to the repository root's `research/`
+- `prompts/planning/break-into-tasks.md` (2.0.1) — `Files:` paths in
+  backticks, the only form the task graph reads; the testbed run's first task
+  list had no path the graph could see
+- `prompts/README.md`, `skills/README.md`, `tools/README.md` — rows and a
+  "Validate a rung" section for the above
+- `guides/repo-maintenance/dependency-map.md` — "Gate 4" corrected to Gate 6
+  (left from the gate renumbering), and a coupling for schema `doc:` names;
+  `guides/repo-maintenance/README.md` describes it
 - `prompts/planning/write-product-spec.md` 2.0.0, `break-into-features.md`
   2.0.0, `write-feature-spec.md` 2.0.0, `break-into-tasks.md` 2.0.0 — emit the
   document structure's shapes and paths; questions go to

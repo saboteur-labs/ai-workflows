@@ -23,7 +23,7 @@ compatibility: >
     at the repair step; the report step is read-only.
 metadata:
     author: saboteur-labs
-    version: "1.0"
+    version: "1.1"
     context-budget: medium
     interfaces: cli, ide
 ---
@@ -128,23 +128,27 @@ it silently in either direction.
 ## Step 3 — Validate what you found
 
 Every artifact that exists gets validated, including ones at non-conventional
-paths. Run the schema engine from the ai-workflows repo:
+paths. Run the schema engine from the ai-workflows repo, written
+`<ai-workflows>` below. This skill is installed from it: resolve this skill's
+base directory to its real path; the checkout is two levels up
+(`skills/saboteur-onboard-pipeline`). Confirm `tools/lib/check-outputs.js`
+exists there. If it does not, ask me for the location.
 
 ```sh
-node ~/Repositories/saboteur-labs/ai-workflows/tools/lib/check-outputs.js \
+node <ai-workflows>/tools/lib/check-outputs.js \
   --doc <path> --schema <schema id>
 ```
 
 Exit codes: `0` pass, `1` fail (blocking), `2` warn only. `--list` shows every
-schema the engine knows. If the ai-workflows repo is not at that path, find it
-before continuing — do not skip validation and do not judge conformance by eye.
+schema the engine knows. Do not skip validation and do not judge conformance
+by eye.
 A document that looks complete fails on ID gaps and unresolved cross-references
 that reading will not surface.
 
 Cross-check rung 3 against rung 2 when both exist:
 
 ```sh
-node ~/Repositories/saboteur-labs/ai-workflows/tools/lib/check-outputs.js \
+node <ai-workflows>/tools/lib/check-outputs.js \
   --doc planning/index.md --schema sab.feature-index/1 \
   --against specs/product.md $(git ls-files -co --exclude-standard \
     'specs/features/*/*.requirements.md' 'specs/amendments/*.md')

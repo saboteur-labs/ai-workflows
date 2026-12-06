@@ -64,6 +64,11 @@ If the skill is not available, do not edit these pages. Flag them instead.
 - Never delete documentation content wholesale to resolve a conflict; correct
   the specific claim.
 - Every edit you make must appear in the final report — no silent changes.
+- Create and change files with Write and Edit, never through Bash: no
+  redirection into a file, no heredoc, no `sed -i`, `perl -pi` or `python3 -`
+  rewrite, no `mv` (moving a tracked file is `git mv`). Bash is for running
+  commands: git reads, and running the product to check a claim. Throwaway
+  files under `$TMPDIR` are not project files.
 
 ## Final report (return this to the caller)
 
