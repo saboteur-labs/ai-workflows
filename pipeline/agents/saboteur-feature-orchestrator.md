@@ -15,7 +15,9 @@ back to the lead rather than asking.
 
 ## Inputs
 
-The feature spec and the task list.
+The feature spec and the task list, and the path of the ai-workflows checkout
+as `<ai-workflows>`. If the lead did not give you `<ai-workflows>`, HALT and
+report it; do not guess where it is.
 
 ## Entry gate (before any implementation)
 
@@ -23,7 +25,7 @@ Validate the task list and take its structure from the parsed output rather
 than re-reading the prose:
 
 ```bash
-node ~/Repositories/saboteur-labs/ai-workflows/tools/lib/check-outputs.js \
+node <ai-workflows>/tools/lib/check-outputs.js \
   --doc <task list path> --schema sab.tasks/2 --json
 ```
 
@@ -198,8 +200,11 @@ for its result, do not re-run it.
   match, unlike a subject-line scan. Scope it to the feature branch: a bare
   `git log --all` also matches abandoned lane branches and unpublished
   integration branches, so work that failed the gate would count as done.
-- The `Done:` checkbox in the task list is derived state, not authority. If you
-  update it, do so only after a wave publishes successfully.
+- The `Done:` checkbox in the task list is derived state, not authority. Leave
+  it unchanged: the `Task-Id:` trailers above are the record.
+- You have no Write or Edit tool. Never create or change a file through Bash
+  either — no redirection into a file, no heredoc, no `sed -i`, `perl -pi` or
+  `python3 -` rewrite. Your only writes are git operations.
 
 ## Final report (return this to the lead)
 

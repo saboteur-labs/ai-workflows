@@ -933,6 +933,23 @@ function validateDocument(doc, schema, opts = {}) {
     applyGraphCheck(g, doc, schema, errors, warnings);
   }
 
+  // A task whose Files declares no backticked path is invisible to the task
+  // graph's conflict detection, so it could run beside a task editing the same
+  // file. A warning, not an error: "TBD" is an allowed answer. --json still
+  // exits 0 on warnings and lists these tasks in tasks_without_paths.
+  for (const item of schema.items) {
+    const filesField = item.fields.find((f) => /^files$/i.test(f.label));
+    if (!filesField) continue;
+    for (const inst of doc.items[item.name] || []) {
+      const raw = inst._fields[filesField.label];
+      if (raw === undefined || declaredPaths(raw).size) continue;
+      warnings.push(
+        `${item.name} ${inst.id}: Files names no path in backticks, so the task graph ` +
+        `cannot check it for file conflicts: ${raw.trim() || '(empty)'}`
+      );
+    }
+  }
+
   // Location is part of the contract — downstream agents find these documents by
   // convention. A warning, not an error: repos legitimately keep specs elsewhere,
   // and the skills are told to follow an existing layout when one exists.
@@ -1254,6 +1271,17 @@ function coverageCheck(doc, schema, againstPaths, errors, warnings) {
 
 // ── Derived JSON ─────────────────────────────────────────────────────────────
 
+// The file paths a task's Files value declares: backticked spans that look like
+// paths (contain "/" or "."), with any trailing "(note)" dropped. Unquoted text
+// is not read, so `src/a.js` counts and src/a.js does not.
+function declaredPaths(raw) {
+  return new Set(
+    (raw.match(/`([^`]+)`/g) || [])
+      .map((s) => s.slice(1, -1).split(/\s*\(/)[0].trim())
+      .filter((p) => /[/.]/.test(p)),
+  );
+}
+
 function deriveJson(doc, schema, sourcePath) {
   const out = {
     schema: schema.id,
@@ -1344,11 +1372,7 @@ function deriveJson(doc, schema, sourcePath) {
     const pathsOf = new Map();
     for (const inst of insts) {
       const raw = filesField ? inst._fields[filesField.label] || '' : '';
-      pathsOf.set(inst.id, new Set(
-        (raw.match(/`([^`]+)`/g) || [])
-          .map((s) => s.slice(1, -1).split(/\s*\(/)[0].trim())
-          .filter((p) => /[/.]/.test(p)),
-      ));
+      pathsOf.set(inst.id, declaredPaths(raw));
     }
     // A directory entry (trailing "/") covers every path beneath it, so it
     // overlaps an entry for any file inside it, not only an identical entry.

@@ -230,12 +230,23 @@ particular report shape back, and nothing validates that pairing.
 
 `saboteur-feature-orchestrator` consumes `execution_waves`, `file_conflicts`
 and `serial_runs` by name, and the saboteur-ship lead names the others at
-Gate 4. Nothing validates that pairing.
+Gate 6. Nothing validates that pairing.
 
 | File to update                                     | Required / Recommended | What to change                                       |
 | -------------------------------------------------- | ---------------------- | ---------------------------------------------------- |
 | `pipeline/agents/saboteur-feature-orchestrator.md` | Recommended            | Any field it names that was renamed or redefined     |
-| `pipeline/skills/saboteur-ship/SKILL.md`           | Recommended            | Gate 4 names the fields it presents                  |
+| `pipeline/skills/saboteur-ship/SKILL.md`           | Recommended            | Gate 6 names the fields it presents                  |
+
+### Renaming a schema's `doc:` name
+
+`validate-rung.js` takes a schema's `doc:` name as its argument, so the
+pipeline names it in text. Nothing validates that pairing.
+
+| File to update                                         | Required / Recommended | What to change                                      |
+| ------------------------------------------------------ | ---------------------- | --------------------------------------------------- |
+| `pipeline/skills/saboteur-ship/SKILL.md`               | **Required**           | Every `validate-rung.js` call and the list of names |
+| `pipeline/agents/specs-tasks/saboteur-spec-manager.md` | **Required**           | Writing step 7                                      |
+| `pipeline/agents/specs-tasks/saboteur-oq-triage.md`    | **Required**           | Record step 5                                       |
 
 ---
 

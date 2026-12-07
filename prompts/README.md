@@ -63,8 +63,8 @@ to the relevant project's `.claude/skills/`).
 | [`planning/break-into-features.md`](./planning/break-into-features.md) | medium | Break the product spec into vertical-slice features in `planning/index.md`, each requirement owned by one feature |
 | [`planning/write-pitch.md`](./planning/write-pitch.md)                 | low    | Write a feature's pitch with the owner: what it is and why, with no requirements |
 | [`planning/write-requirements.md`](./planning/write-requirements.md)   | low    | Write the requirements a feature adds, with new product-wide IDs, and record its ownership in the index |
-| [`planning/write-feature-spec.md`](./planning/write-feature-spec.md)   | low    | Write a feature's spec from its pitch and requirements: SR-N requirements, areas changed, decisions, unknowns |
-| [`planning/break-into-tasks.md`](./planning/break-into-tasks.md)       | low    | Break a spec into a prioritised, estimated task list with a short critical path and done conditions that check each target surface |
+| [`planning/write-feature-spec.md`](./planning/write-feature-spec.md)   | low    | Write a feature's spec from its pitch and requirements: SR-N requirements, areas changed, decisions, unknowns, with its evidence in the feature's research folder |
+| [`planning/break-into-tasks.md`](./planning/break-into-tasks.md)       | low    | Break a spec into a prioritised, estimated task list with backticked file paths, a short critical path and done conditions that check each target surface |
 | [`planning/write-adr.md`](./planning/write-adr.md)                                                         | low    | Document an architectural decision with context and consequences                      |
 | [`planning/surface-architecture-decisions.md`](./planning/surface-architecture-decisions.md)               | high   | Discover and confirm implicit/explicit architecture decisions in a codebase, then hand off to write-adr |
 | [`planning/estimate-complexity.md`](./planning/estimate-complexity.md) | low    | Estimate the complexity and risk of a piece of work              |

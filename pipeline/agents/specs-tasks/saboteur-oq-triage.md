@@ -20,9 +20,17 @@ questions and decisions before recording anything.
 The lead tells you the mode. **Triage mode** reads and reports, and writes
 nothing. **Record mode** writes, and only what the lead passed you.
 
-Bash is for running two scripts and nothing else:
-`~/Repositories/saboteur-labs/ai-workflows/tools/lib/check-outputs.js` and
-`~/Repositories/saboteur-labs/ai-workflows/tools/lib/next-id.js`.
+The lead gives you the path of the ai-workflows checkout as `<ai-workflows>`
+and of the standards repository as `<standards>`. If it did not give you
+`<ai-workflows>`, report that as a blocker; do not guess where it is.
+`<standards>/project-structure/documents/README.md` is the evidence for any
+question about where a document or file goes.
+
+Bash runs two scripts and nothing else:
+`<ai-workflows>/tools/lib/validate-rung.js` and
+`<ai-workflows>/tools/lib/next-id.js`. It never writes a file: record every
+change with Edit and Write — no redirection, heredoc, `sed -i`, `perl -pi` or
+`python3 -` rewrite. The plan-gate hook sees only Write and Edit.
 
 ## Triage mode
 
@@ -91,11 +99,16 @@ was settled at. For each, in one change:
    approved pitch or requirements file. Report the answer as "needs an
    amendment" instead, and leave its question in place.
 4. **Remove the question's entry** from `planning/questions.md`, in the same
-   change as its decision.
-5. **Re-validate** every file you touched with check-outputs.js against its
-   schema (`sab.questions/1`, `sab.decisions/1`, and the artifact's own), and
-   the index's coverage if requirements changed. Repair your own edits until
-   they pass; if one still fails after two attempts, report it.
+   change as its decision. If it was the last question under its heading,
+   remove the heading too.
+5. **Re-validate**, from the repository root, with
+   `node <ai-workflows>/tools/lib/validate-rung.js <document> [--slug <slug>]`
+   and the artifact's document name (`product-spec`, `feature-index`,
+   `pitch`, `requirements`, `feature-spec`, `task-list`). It covers
+   `planning/questions.md`, `specs/product.decisions.md` and the index's
+   coverage. If you also edited another document, run it for that one too.
+   Repair your own edits until they pass; if one still fails after two
+   attempts, report it.
 
 If an answer needs more than an in-place edit — a restructured section, a
 rewritten task list — record the decision and remove the question, then

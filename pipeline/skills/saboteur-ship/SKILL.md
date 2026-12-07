@@ -3,7 +3,7 @@ name: saboteur-ship
 description: Drive a feature from concept through implementation via the saboteur pipeline, pausing at a human gate between every stage. Explicit-invocation only; runs in the main session.
 argument-hint: <the feature or idea, or the concept/spec to start from>
 disable-model-invocation: true
-allowed-tools: Agent, Skill, AskUserQuestion, Read, Grep, Glob, Bash
+allowed-tools: Agent, Skill, AskUserQuestion, Read, Write, Edit, Grep, Glob, Bash
 ---
 
 # Pipeline lead: $ARGUMENTS
@@ -24,6 +24,20 @@ Two marker files (managed with Bash) drive the deterministic gate hook:
 
 The repository follows the Saboteur document structure: records in `specs/`,
 the state of the work in `planning/`.
+
+This skill reads two other repositories, written `<ai-workflows>` (its tools
+and schemas) and `<standards>` (the document structure). Stage 0 locates them;
+never assume where they are on this machine.
+
+## Writing files
+
+Create and change repository files with Write and Edit, never through Bash: no
+redirection into a file, no heredoc, no `sed -i`, `perl -pi` or `python3 -`
+rewrite, no `mv` (moving a tracked file is `git mv`). The plan-gate hook sees
+only Write and Edit, so a file written through Bash is a file the gate never
+checked. Bash is for running commands: the validation and ID scripts, git,
+tests, and the marker-file commands below. Throwaway files under `$TMPDIR` and
+commit messages are not repository files.
 
 ## The ladder
 
@@ -53,33 +67,44 @@ Gate 0, before delegating anything: either write this run's artifacts to
 these paths and note the split, or widen the hook. Do not adopt the repo's
 convention and discover the block at the first write.
 
-You may enter partway up when a rung's artifact already exists, and rungs 2 and
-3 may be skipped when I say so. A new idea for a product that already has a
-concept, product spec and index enters at rung 4: its pitch adds its index
-entry. **You may never skip a rung silently.** Going straight from a concept
-to a task list is the specific failure this ladder exists to prevent: it
-collapses the product-level decisions — what the whole thing is, and which
-slice of it ships first — into an implementation detail nobody was asked
-about.
+Every other document's place comes from the Saboteur document structure,
+`<standards>/project-structure/documents/README.md`. Before raising a question
+about where something goes, read the structure's answer; if it has one, it is
+not a question.
 
-Validate each artifact as it is produced, before its gate:
+When my answer would put a document somewhere the structure does not, say what
+that costs before acting on it, quoting the structure's line: agents and checks
+find documents at their conventional paths. A document elsewhere is not
+checked by `validate-rung.js`, a requirements file elsewhere drops out of the
+coverage check, and the next stage will not find it. Before the plan is
+approved, the gate hook also denies any write outside `specs/` and
+`planning/`. Then do what I decide.
+
+You may enter partway up when a rung's artifact already exists. A new idea for
+a product that already has a concept, product spec and index enters at rung 4:
+its pitch adds its index entry. **No rung is skipped.** Each depends on the
+ones above it: requirement IDs are numbered across the product, the index is
+checked for coverage against the product spec, and each feature's documents
+build on both. Going straight from a concept to a task list is the specific
+failure this ladder exists to prevent: it collapses the product-level
+decisions — what the whole thing is, and which slice of it ships first — into
+an implementation detail nobody was asked about. If I ask to skip a rung, say
+what depends on it and decline. A repository with features but no product spec
+or index needs `saboteur-onboard-pipeline` first; point me to it.
+
+Validate each artifact as it is produced, before its gate, from the repository
+root:
 
 ```bash
-node ~/Repositories/saboteur-labs/ai-workflows/tools/lib/check-outputs.js --doc <path> --schema <schema id>
+node <ai-workflows>/tools/lib/validate-rung.js <document> [--slug <feature>]
 ```
 
-The feature index is also checked for coverage — every product requirement
-and user story owned by exactly one feature — against every document that
-defines them:
-
-```bash
-node ~/Repositories/saboteur-labs/ai-workflows/tools/lib/check-outputs.js --doc planning/index.md --schema sab.feature-index/1 \
-  --against specs/product.md $(git ls-files -co --exclude-standard \
-    'specs/features/*/*.requirements.md' 'specs/amendments/*.md')
-```
-
-Run it after every rung that changes requirements or ownership (3, 4 and 5),
-and validate `planning/questions.md` whenever it changed.
+`<document>` is `product-spec`, `feature-index`, `pitch`, `requirements`,
+`feature-spec` or `task-list`. It checks the document at its conventional path,
+`planning/questions.md` and `specs/product.decisions.md` when they exist, and
+the index's coverage — every product requirement and user story owned by
+exactly one feature — whenever the index exists. Run it in exactly this form:
+not in a loop, not chained with other commands.
 
 Exit 1 is a stage failure. Report the violations and route the repair back to
 the agent that produced it — never repair it yourself, and never carry an
@@ -117,9 +142,13 @@ Run this after each spec artifact validates, before its gate:
    answer and the gate it was settled at. In one change it records each
    decision where it belongs, edits the requirements it changes in place,
    adds any requirement an answer creates, and removes the answered
-   questions. Then re-validate the artifact, `planning/questions.md`, and the
-   index if requirements changed. If triage reports an answer needs more than
-   an in-place edit, delegate that to `saboteur-spec-manager` (edit mode).
+   questions. Then re-validate with `validate-rung.js` and the artifact's
+   document name. If triage reports an answer needs more than an in-place
+   edit, delegate that to `saboteur-spec-manager` (edit mode).
+5. If the recorded answers changed the artifact's text, show me what changed —
+   each edited requirement or section, before and after — and only then ask
+   for approval. An approval I give together with my answers covers the
+   answers, not text I have not yet seen.
 
 Carry the answers forward. A decision made at rung 2 is an input to rung 3, not
 a question to be asked again — when a later artifact repeats a question already
@@ -187,6 +216,32 @@ Rules for everything demo mode says:
 
 ## Stage 0 — Intake
 
+**Locate the two repositories this run reads.**
+
+- `<ai-workflows>`: this skill is installed from it. Resolve this skill's base
+  directory to its real path; the checkout is three levels up
+  (`pipeline/skills/saboteur-ship`). Confirm `tools/lib/validate-rung.js`
+  exists there.
+- `<standards>`: a directory holding `project-structure/documents/README.md`.
+  Look beside the ai-workflows checkout first, then search the directories you
+  can read.
+
+If either cannot be found, ask me for its location. Show both paths in the run
+plan, and pass `<ai-workflows>` in every delegation to spec-manager, triage
+and the orchestrator, and `<standards>` in every delegation to spec-manager
+and triage.
+
+Make sure `.gitignore` ignores the pipeline's run state. Add only the lines
+that are missing, creating the file if there is none:
+
+```
+.claude/.pipeline-active
+.claude/.plan-approved
+.claude/worktrees/
+```
+
+Do it before the markers exist, and list the change in the run plan.
+
 Run: `mkdir -p .claude && rm -f .claude/.plan-approved && touch .claude/.pipeline-active`
 
 Establish where on the ladder this run starts. Check which artifacts already
@@ -203,7 +258,6 @@ and exactly one of:
 
 - `exists` — already on disk and valid; this run reads it, does not rewrite it
 - `run` — this run produces it
-- `skip` — deliberately omitted, with the reason I gave
 
 Read the project's `## Surfaces` section from its root `CLAUDE.md` or
 `AGENTS.md`, if it has one, and show it in the run plan. It is carried into
@@ -211,11 +265,10 @@ Stage 6, Stage 7 and Stage 8.5. If there is none and the feature changes what
 a user sees, say so at Gate 0: surface defects will then first be found by
 hand.
 
-GATE 0: Present the run plan. Ask me explicitly about rungs 2 and 3 — whether
-to write a product spec, and whether to break it into features — naming what is
-lost by skipping each. Default to running both. Do not continue until I confirm.
+GATE 0: Present the run plan and ask the two questions below. A reply of
+`defaults` accepts both defaults. Do not continue until I answer.
 
-Also ask which approval mode this run uses, defaulting to `standard`:
+Ask which approval mode this run uses, defaulting to `standard`:
 
 - `standard` — every gate below stops for my approval.
 - `delegated` — evidence-backed triage answers at high confidence are
@@ -236,11 +289,11 @@ on, follow **Demo mode** below.
 
 ## Stage 1 — Product spec (rung 2)
 
-Skip only if marked `exists` or `skip` at Gate 0.
+Skip only if marked `exists` at Gate 0.
 
 Delegate to saboteur-spec-manager: run the `saboteur-write-product-spec` skill
 against the concept, saving to `specs/product.md`. It covers every milestone
-the concept sets. Validate against `sab.product-spec/2`.
+the concept sets. Validate with `validate-rung.js product-spec`.
 
 Then run **Triage** on it. These are the highest-leverage questions in the run —
 they are product-level, so every rung below inherits whatever answer they get.
@@ -252,13 +305,13 @@ change is an amendment.
 
 ## Stage 2 — Feature index (rung 3)
 
-Skip only if marked `exists` or `skip` at Gate 0.
+Skip only if marked `exists` at Gate 0.
 
 Delegate to saboteur-spec-manager: run the `saboteur-break-into-features`
 skill against the product spec, writing `planning/index.md`. If the index
 already exists, it keeps every entry and adds entries only for requirements
-no feature owns. Validate against `sab.feature-index/1` with the coverage
-command above.
+no feature owns. Validate with `validate-rung.js feature-index`, which
+includes the coverage check.
 
 If the breakdown raised questions, run **Triage** on them — they are usually
 scoping calls about which milestone a capability belongs to, and they change
@@ -275,8 +328,7 @@ Run the `saboteur-write-pitch` skill yourself, in this session, for the chosen
 feature (or the new idea). It asks me a few questions first, and only you can
 put them to me. It saves `specs/features/{slug}/{slug}.pitch.md`, adds the
 feature's index entry if it is a new idea, sets its status to `in progress`
-and links the pitch. Validate against `sab.pitch/1` and re-run the coverage
-check.
+and links the pitch. Validate with `validate-rung.js pitch --slug <slug>`.
 
 If the pitch raised questions, run **Triage** on them.
 
@@ -289,8 +341,8 @@ me.
 Delegate to saboteur-spec-manager: run the `saboteur-write-requirements` skill
 for the feature, saving to `specs/features/{slug}/{slug}.requirements.md`. It
 writes only the requirements the pitch adds, with new product-wide IDs, and
-adds them to the feature's **Owns** line. Validate against
-`sab.requirements/1` and re-run the coverage check.
+adds them to the feature's **Owns** line. Validate with
+`validate-rung.js requirements --slug <slug>`.
 
 Then run **Triage** on it.
 
@@ -304,11 +356,8 @@ to Stage 5 and present the file at Gate 6.
 
 Delegate to saboteur-spec-manager: run the `saboteur-write-feature-spec` skill
 for the feature from its approved pitch and requirements, saving to
-`specs/features/{slug}/{slug}.spec.md`. Validate against `sab.feature-spec/2`.
-
-If rungs 2 and 3 were skipped, the requirements it implements were written
-from the concept directly. Say so when you present it, because its scope was
-never checked against a product-level view.
+`specs/features/{slug}/{slug}.spec.md`. Validate with
+`validate-rung.js feature-spec --slug <slug>`.
 
 Then run **Triage** on it. This is the largest set of questions in the run —
 the feature spec is where the implementation-level unknowns land, and the task
@@ -326,11 +375,12 @@ Delegate to saboteur-spec-manager: run the `saboteur-break-into-tasks` skill
 against the finalized feature spec, saving to
 `specs/features/{slug}/{slug}.tasks.md`.
 Pass it the project's surfaces, if any, as the target surfaces for rule 8.
-Validate against `sab.tasks/2` — the orchestrator hard-gates on this at its
-entry, so a task list that fails here will not run. Do not enter plan mode —
-this stage is the plan.
+Validate with `validate-rung.js task-list --slug <slug>` — the orchestrator
+hard-gates on the same schema at its entry, so a task list that fails here
+will not run. Do not enter plan mode — this stage is the plan.
 GATE 6: Present the task list in full, plus the file it was saved to. From the
-`check-outputs.js --json` output, also show `critical_path` (its length against
+output of `node <ai-workflows>/tools/lib/check-outputs.js --doc <task list>
+--schema sab.tasks/2 --json`, also show `critical_path` (its length against
 the total task count), `serial_runs`, and any `directory_entries` or
 `tasks_without_paths`. If the computed critical path disagrees with the list's
 declared one, say so — a long chain is cheaper to split now than to wait
@@ -390,8 +440,7 @@ Summarize what changed: files, commits, test results, doc updates, and anything
 deferred or that deviated from the plan.
 
 Restate the run plan from Gate 0 with each rung's final state, and list the
-features from Gate 2 that were not built. A rung that was skipped must appear
-here — the debrief is the last chance for a skip to be visible.
+features from Gate 2 that were not built.
 
 List the decisions recorded at triage, with the gate each was settled at and
 where it was recorded. These were answered once and are now load-bearing
@@ -409,8 +458,13 @@ merge it — merging stays mine.
 ## Cleanup
 
 Remove the agent worktrees the orchestrator listed under "Worktrees to
-remove", after confirming each one's HEAD is reachable from the feature branch.
-One that is not holds unlanded work: present it instead of removing it.
+remove", and their branches, once each one's work is confirmed landed: no
+uncommitted changes (`git -C <worktree> status --porcelain` prints nothing),
+and every commit either reachable from the feature branch or matched by a
+patch-identical one there (`git cherry <feature branch> <worktree HEAD>`
+prints no `+` line). The orchestrator integrates by cherry-pick, so a landed
+worktree's own commits are usually not ancestors. Do not ask me about a
+confirmed worktree. Present only those that fail a check, with what failed.
 Then run: `rm -f .claude/.pipeline-active .claude/.plan-approved`
 Do this on successful close-out AND on any cancellation. On a cancellation in
 demo mode, give the Demo recap first.

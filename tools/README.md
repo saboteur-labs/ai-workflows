@@ -187,7 +187,8 @@ need to call these directly.
 | `lib/check_ladder.sh`       | Shell    | Asserts every in-repo copy of the saboteur-ship ladder agrees   |
 | `lib/check-outputs.js`      | Node.js  | Schema engine: drift check, document validation, derived JSON   |
 | `lib/next-id.js`            | Node.js  | Next free ID of a kind (FR, US, OQ, D, FU, TD, RM, AMD, ADR), from the tree and git history |
-| `lib/*.test.js`             | Node.js  | Tests for `check-outputs.js` and `next-id.js`, run by `check_outputs.sh` |
+| `lib/validate-rung.js`      | Node.js  | Validates one saboteur-ship rung in one command: the document, the shared records, index coverage |
+| `lib/*.test.js`             | Node.js  | Tests for `check-outputs.js`, `next-id.js` and `validate-rung.js`, run by `check_outputs.sh` |
 | `lib/chunk_file.py`         | Python   | Token-accurate chunking using tiktoken (stub)                   |
 | `lib/fetch_prompt.js`       | Node.js  | Frontmatter parsing and remote fetch (stub)                     |
 
@@ -209,8 +210,11 @@ task graph that `saboteur-feature-orchestrator` executes from:
 | `directory_entries`   | Tasks whose `Files` names a directory rather than a file                                         |
 | `tasks_without_paths` | Tasks whose `Files` names no path at all, so no conflict can be detected for them                |
 
-None of these affect the exit code. A task list that validates still validates.
-The JSON is written in full whether stdout is a terminal, a file or a pipe.
+None of these affect the `--json` exit code: it is 1 on errors and 0
+otherwise, warnings included. Without `--json`, a task in `tasks_without_paths`
+is also a warning (exit 2), because only backticked paths are read: `src/a.js`
+written without backticks counts as no path. The JSON is written in full
+whether stdout is a terminal, a file or a pipe.
 
 ### Next free ID
 
@@ -230,6 +234,27 @@ line in `git log --all -p`, and for `AMD` and `ADR` the leading number of file
 names in `specs/amendments/` and `specs/adrs/`. A stray match can only leave a
 gap, never reuse a number. Measured on GetWrite (4,054 commits, 2026-12-03): 1.4
 to 2.6 seconds per kind.
+
+### Validate a rung
+
+A saboteur-ship stage checks its document, the shared records, and the feature
+index's coverage. `validate-rung.js` does all of it in one fixed command, run
+from the product's repository root:
+
+```sh
+node tools/lib/validate-rung.js product-spec
+node tools/lib/validate-rung.js requirements --slug capture
+node tools/lib/validate-rung.js --list            # document names, schemas, paths
+```
+
+The argument is a schema's `doc:` name, and the path is that schema's
+`output-path:`, so the schemas stay the only record of where each document
+lives. After the named document it checks `planning/questions.md` and
+`specs/product.decisions.md` when they exist, and `planning/index.md` coverage
+against `specs/product.md` and every requirements and amendment file when the
+index exists. Each check is a `check-outputs.js` run, so results match the
+checker's; the exit code is the worst of them (0 pass, 1 fail, 2 warnings
+only). For the derived task JSON, call `check-outputs.js --json` directly.
 
 ---
 

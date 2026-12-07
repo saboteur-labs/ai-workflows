@@ -14,6 +14,9 @@ versions:
     - version: 2.0.0
       date: 2026-12-05
       note: Saboteur document structure — built from the pitch and requirements; SR-N requirements naming FRs, Areas changed, tagged Decisions, Unverified; no user stories or open questions in the spec
+    - version: 2.0.1
+      date: 2026-12-06
+      note: The evidence file's full path, specs/features/<feature>/research/spec-evidence.md, so it is not read as the repository root's research/
 ---
 
 # Write a feature spec
@@ -27,8 +30,9 @@ established yet.
 
 The pitch said what and why; the requirements file said what must be true
 for the product. The spec says what this build delivers, without restating
-either. Its evidence goes in `research/spec-evidence.md`, and its open
-questions in `planning/questions.md`. The resulting spec becomes the input
+either. Its evidence goes in the feature's own research folder,
+`specs/features/<feature>/research/spec-evidence.md`, and its open questions
+in `planning/questions.md`. The resulting spec becomes the input
 for [`break-into-tasks.md`](./break-into-tasks.md) and the
 [`skills/coding/implement-feature/`](../../skills/coding/implement-feature/)
 skill.
@@ -139,7 +143,8 @@ Rules for the entire document:
   - Impact: [which SR this decides]
 
 - Write what you read to reach the spec — files, symbols, prior decisions,
-  and what you could not find — in research/spec-evidence.md, not here.
+  and what you could not find — in
+  `specs/features/<feature>/research/spec-evidence.md`, not here.
 - Add the spec's link to the feature's "- Documents:" line in
   planning/index.md.
 - Be specific and concrete. Avoid vague language like "improve",

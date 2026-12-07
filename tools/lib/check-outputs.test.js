@@ -608,3 +608,43 @@ test('the drift check accepts a heading with a placeholder mid-line', () => {
   write(root, 'skills/s/SKILL.md', '---\nname: s\nmetadata:\n  output-schema: t/1\n---\n\n## Format\n\n```\n# [Feature title]: concept\n```\n');
   assert.equal(co.checkFormatDrift(co.loadSchemas(root).entries[0]).length, 1);
 });
+
+// ── Task lists: Files paths ──────────────────────────────────────────────────
+
+function taskList(files) {
+  const lines = ['# Capture: tasks', ''];
+  files.forEach((f, i) => {
+    lines.push(
+      `### Task ${i + 1}: Step ${i + 1}`, `**What:** Step ${i + 1}.`, `**Files:** ${f}`,
+      '**Done when:** It passes.', `**Depends on:** ${i ? i : 'none'}`, '**Estimate:** S', '**Done:** [ ]', '',
+    );
+  });
+  lines.push(
+    '## Summary', `- Total tasks: ${files.length}`, '- Total estimated effort: S',
+    `- Critical path: ${files.map((_, i) => `Task ${i + 1}`).join(' → ')}`, '- Risks: none', '',
+  );
+  return lines.join('\n');
+}
+
+test('a task whose Files has no backticked path warns, naming the task', () => {
+  const schema = realSchema('sab.tasks/2');
+  const doc = co.parseDocument(taskList(['`src/a.js`, `test/a.test.js`', 'src/b.js', 'TBD']), schema);
+  const { errors, warnings } = co.validateDocument(doc, schema);
+  assert.deepEqual(errors, []);
+  assert.equal(warnings.length, 2, warnings.join('\n'));
+  assert.match(warnings[0], /^Task 2: Files names no path in backticks.*: src\/b\.js$/);
+  assert.match(warnings[1], /^Task 3: .*: TBD$/);
+});
+
+test('the no-path warning gives exit 2, while --json still exits 0 and lists the tasks', () => {
+  const root = tmpdir();
+  const doc = write(root, 'capture.tasks.md', taskList(['`src/a.js`', 'src/b.js']));
+  const cli = path.join(__dirname, 'check-outputs.js');
+  const { spawnSync } = require('child_process');
+  const plain = spawnSync(process.execPath, [cli, '--doc', doc, '--schema', 'sab.tasks/2'], { encoding: 'utf8' });
+  assert.equal(plain.status, 2, plain.stdout);
+  assert.match(plain.stdout, /WARN {2}Task 2: Files names no path/);
+  const json = spawnSync(process.execPath, [cli, '--doc', doc, '--schema', 'sab.tasks/2', '--json'], { encoding: 'utf8' });
+  assert.equal(json.status, 0, json.stderr);
+  assert.deepEqual(JSON.parse(json.stdout).tasks_without_paths, [2]);
+});

@@ -14,7 +14,7 @@ compatibility: >
     repository. Without them, ask the user for the next free numbers.
 metadata:
     author: saboteur-labs
-    version: "1.0"
+    version: "1.1"
     context-budget: low
     interfaces: ide, chat, cli, api
     output-schemas: sab.questions/1, sab.decisions/1
@@ -126,7 +126,10 @@ In one change:
    the requirement in place and point its Source line at the decision. If it
    adds a requirement, add it with the next free ID. A record that is already
    approved is never edited; the change becomes an amendment.
-3. Remove the question's entry from `planning/questions.md`.
+3. Remove the question's entry from `planning/questions.md`. If it was the
+   last question under its heading — `## Product` or a feature's — remove the
+   heading too: the answers now live in their decisions. Whoever next raises a
+   question there adds the heading back.
 
 During a saboteur-ship run only triage removes questions. Outside a run,
 whoever records the answer does.
