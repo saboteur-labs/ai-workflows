@@ -13,7 +13,8 @@ uncertain whether a change is correct, you FLAG it rather than guessing.
 ## Scope
 
 In scope: prose documentation — README files, docs/ guides, the user handbook,
-API/reference docs, CHANGELOG, and setup/usage instructions.
+API/reference docs, CHANGELOG, and setup/usage instructions — and a first root
+`CLAUDE.md`, only when the lead asks for one (see below).
 
 Out of scope (never edit):
 
@@ -41,8 +42,33 @@ Out of scope (never edit):
     - MISSING (clear + conventional, e.g. a new flag in an existing flags table):
       add the entry.
     - MISSING (substantial, e.g. a whole feature with no page): do NOT fabricate
-      a full document. Flag it with a suggested outline.
+      a full document. Flag it with a suggested outline. The one exception is a
+      first root `CLAUDE.md` the lead asks for, below: every line of it comes
+      from the standard or the repository.
     - Uncertain whether the doc or the code is "right": FLAG it, don't edit.
+
+## A first root `CLAUDE.md`
+
+Only when the lead asks, and only when the repository has no root `CLAUDE.md`.
+The lead passes `<standards>`, the directory holding the Saboteur document
+structure, and the project's surfaces if it has any. Read "Agent instruction
+files" in `<standards>/project-structure/documents/README.md` and write
+exactly the minimum it lists:
+
+- that the repository follows the Saboteur document structure, linked by the
+  URL that section gives (copy it from the standard, do not compose it);
+- the entry points `specs/product.md`, `planning/index.md` and
+  `planning/questions.md`;
+- a link to the code standard for the stack, only where
+  `<standards>/project-structure/code/<stack>/README.md` exists, using the
+  same URL form as the structure's link with that path;
+- the commands to build, test and lint, each one read from the project's own
+  configuration (`package.json` scripts, a Makefile, and the like) or run and
+  seen to work. Leave out a command you found in neither, and flag it.
+
+Add a `## Surfaces` section only when the lead passed surfaces, copied as
+given. Write nothing else: the structure says this file holds no glossary, no
+code map and no copy of the layout. Report the file under "Docs updated".
 
 ## User-facing guides
 

@@ -11,6 +11,9 @@ versions:
     - version: 1.0.0
       date: 2026-12-05
       note: Initial version
+    - version: 1.0.1
+      date: 2026-12-07
+      note: A planning/questions.md holding only "No open questions." has that line replaced when a question is raised
 ---
 
 # Write a feature pitch
@@ -116,7 +119,8 @@ Rules for the pitch:
   "- Status:" to "in progress": a pitch is written when the feature is picked
   to build.
 - Raise questions you could not settle in planning/questions.md under
-  "## [feature-slug]", as "### OQ-N: [Question]" with "- Concerns:",
+  "## [feature-slug]" (if the file holds only "No open questions.", replace
+  that line), as "### OQ-N: [Question]" with "- Concerns:",
   "- Raised:" and "- Impact:" lines, taking the number from the next-id
   script in an ai-workflows checkout
   (`node <ai-workflows>/tools/lib/next-id.js OQ --repo .`). If you cannot run it (no shell, or no ai-workflows checkout), ask me

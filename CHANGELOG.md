@@ -80,6 +80,27 @@ bottom, and open a new empty `[Unreleased]` block above it.
 
 ### Changed
 
+- saboteur-ship follows the document structure's decisions of 2026-12-06 and
+  2026-12-07 (the standards repository's pending items 21–24):
+  - Stage 0 also ignores evidence logs, `specs/features/*/evidence/logs/`
+  - A repository with no root `CLAUDE.md` and no recorded decline is asked at
+    Gate 0 whether to write one, defaulting to `write`, after being told what
+    declining loses. A decline is recorded in `specs/product.decisions.md`
+    at Gate 0; otherwise `saboteur-scribe` writes the structure's minimum at
+    Stage 8, linking the structure by the URL the standard gives, with
+    commands read from the project's own configuration
+  - A departure from the document structure the owner chooses — a document
+    kept somewhere the structure does not place it, or a required one not
+    kept — is recorded in `specs/product.decisions.md` before the lead acts on
+    it, naming the rule, the path used instead and the feature's slug where
+    there is one
+  - `planning/questions.md` keeps the single line `No open questions.` when
+    its last question is answered, and the next question replaces it:
+    `record-formats` 1.2, `saboteur-oq-triage`, `saboteur-spec-manager`, and
+    `write-product-spec` 2.0.1, `break-into-features` 2.0.1, `write-pitch`
+    1.0.1, `write-requirements` 1.0.1 and `write-feature-spec` 2.0.2. The
+    schema already accepted such a file; a test now holds it to that
+
 - `pipeline/skills/saboteur-ship/SKILL.md` — fixes from the testbed-alpha run
   (2026-12-06):
   - Stage 0 locates the ai-workflows and standards repositories (`<ai-workflows>`,

@@ -17,6 +17,9 @@ versions:
     - version: 2.0.1
       date: 2026-12-06
       note: The evidence file's full path, specs/features/<feature>/research/spec-evidence.md, so it is not read as the repository root's research/
+    - version: 2.0.2
+      date: 2026-12-07
+      note: Empty questions file — raising a question replaces "No open questions."; answering the last one leaves it, and removes an emptied heading
 ---
 
 # Write a feature spec
@@ -131,8 +134,9 @@ implementor most needs to see. "None." if there are none.
 Rules for the entire document:
 - No user stories (link to the requirements file instead), no open
   questions, and no restated pitch or requirements text.
-- Raise each open question in planning/questions.md under "## {{FEATURE}}",
-  in this form, taking the OQ number from the next-id script in an
+- Raise each open question in planning/questions.md under "## {{FEATURE}}"
+  (if the file holds only "No open questions.", replace that line), in this
+  form, taking the OQ number from the next-id script in an
   ai-workflows checkout (`node <ai-workflows>/tools/lib/next-id.js OQ --repo .`).
   If you cannot run it (no shell, or no ai-workflows checkout), ask me
   for the next free numbers; never count them yourself.:
@@ -214,6 +218,8 @@ Used by the compiled Claude skill to rewrite the prompt's placeholders.
    saving: for each, present 3–5 options with brief pros and cons, and wait for
    the user to choose (they may defer any). For each answer, edit the affected
    SRs in place, add the decision to the spec's Decisions tagged
-   `(Owner, YYYY-MM-DD)`, and remove the question from `planning/questions.md`.
+   `(Owner, YYYY-MM-DD)`, and remove the question from `planning/questions.md`,
+   with its heading if it was the last under it; if none remain, leave the
+   single line `No open questions.`
 2. After the spec is saved, offer the next step: break it into implementation
    tasks with `/saboteur-break-into-tasks`.

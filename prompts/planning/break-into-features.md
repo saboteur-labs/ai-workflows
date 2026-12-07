@@ -14,6 +14,9 @@ versions:
     - version: 2.0.0
       date: 2026-12-05
       note: Saboteur document structure — writes planning/index.md entries grouped by area, owning requirements by ID; no value, slice, branch, notes or coverage section
+    - version: 2.0.1
+      date: 2026-12-07
+      note: A planning/questions.md holding only "No open questions." has that line replaced when a question is raised
 ---
 
 # Break a product spec into features
@@ -97,7 +100,7 @@ Rules for the feature breakdown:
    entries only for requirements no entry owns.
 7. Do not invent scope. If a requirement does not fit cleanly into any
    feature, raise a question in planning/questions.md under "## Product"
-   rather than inventing a feature for it.
+   rather than inventing a feature for it. If the file holds only "No open questions.", replace that line.
 
 Output format — the whole file:
 
@@ -166,7 +169,7 @@ one entry per feature filed under its first area:
 - Owns: [US-N and FR-N IDs, one by one]
 
 Keep existing entries if the file exists. A requirement that fits no feature
-becomes a question in planning/questions.md.
+becomes a question in planning/questions.md. If the file holds only "No open questions.", replace that line.
 ```
 
 ## Notes & tips

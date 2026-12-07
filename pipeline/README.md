@@ -48,6 +48,12 @@ orientation, explains in plain words what happened before every gate, and ends
 with a recap counted from the run. It changes what the lead says, not what the
 run does.
 
+When the repository has no root `CLAUDE.md` and no recorded decision
+declining one, Gate 0 also asks whether to write one, as the document
+structure requires from a repository's first pull request. The default is to
+write it: the scribe writes the structure's minimum at Stage 8, once the code
+and its commands exist. A decline is recorded in `specs/product.decisions.md`.
+
 ---
 
 ## Declaring surfaces

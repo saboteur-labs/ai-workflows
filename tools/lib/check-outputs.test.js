@@ -599,6 +599,14 @@ test('a pitch stating a requirement, and a spec requirement naming no FR, fail',
   assert.match(validateWorked(root, 'specs/features/capture/capture.spec.md', 'sab.feature-spec/2').errors[0], /SR-2/);
 });
 
+test('a questions file holding only "No open questions." passes', () => {
+  const root = workedProduct();
+  write(root, 'planning/questions.md', 'No open questions.\n');
+  const r = validateWorked(root, 'planning/questions.md', 'sab.questions/1');
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.warnings, []);
+});
+
 test('the drift check accepts a heading with a placeholder mid-line', () => {
   const root = tmpdir();
   write(root, 'schemas/t.v1.schema', 'schema: t/1\nskill: skills/s/SKILL.md\nformat-section: ## Format\nsection H | required\n  heading: # {title:text}: pitch\n');

@@ -75,7 +75,8 @@ to the relevant project's `.claude/skills/`).
 `write-requirements` and `write-feature-spec` write into the Saboteur document
 structure: `specs/product.md`, `planning/index.md`, a feature folder under
 `specs/features/`, and open questions in `planning/questions.md`. They also
-create or update those `planning/` files as they go, and take product-wide IDs
+create or update those `planning/` files as they go (a questions file holding
+only `No open questions.` has that line replaced by the first new question), and take product-wide IDs
 from `tools/lib/next-id.js` (or from you, where no shell can run it). Use them
 in a repository that follows that structure, or is moving to it.
 

@@ -14,7 +14,7 @@ compatibility: >
     repository. Without them, ask the user for the next free numbers.
 metadata:
     author: saboteur-labs
-    version: "1.1"
+    version: "1.2"
     context-budget: low
     interfaces: ide, chat, cli, api
     output-schemas: sab.questions/1, sab.decisions/1
@@ -53,6 +53,11 @@ once would be handed the same number.
 under a heading for the feature that raised it (its slug). A resolved
 question is removed in the same change that records its answer (see
 [Answering a question](#answering-a-question)).
+
+When the last open question leaves, the file keeps one line,
+`No open questions.`, so it stays at its path and says so. Whoever raises the
+next question replaces that line with the `# Open questions` heading, the
+question's heading and its entry.
 
 ```markdown
 # Open questions
@@ -129,7 +134,8 @@ In one change:
 3. Remove the question's entry from `planning/questions.md`. If it was the
    last question under its heading — `## Product` or a feature's — remove the
    heading too: the answers now live in their decisions. Whoever next raises a
-   question there adds the heading back.
+   question there adds the heading back. If it was the last question in the
+   file, leave the single line `No open questions.`
 
 During a saboteur-ship run only triage removes questions. Outside a run,
 whoever records the answer does.
