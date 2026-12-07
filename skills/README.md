@@ -39,7 +39,7 @@ New skill? Use [`../templates/skill-template.md`](../templates/skill-template.md
 | ------------------------------------------------------------------ | ------ | ------------------------------------------------------------ |
 | [`planning/spec-writer/`](./planning/spec-writer/)                 | low    | Write and refine feature specs through an iterative dialogue |
 | [`planning/spec-writer-minimal/`](./planning/spec-writer-minimal/) | low    | Low-context variant of spec-writer                           |
-| [`planning/record-formats/`](./planning/record-formats/)           | low    | Formats of open questions and product decisions, how answering one clears it (and its heading, once empty), and how to take product-wide IDs (with or without the next-id script) |
+| [`planning/record-formats/`](./planning/record-formats/)           | low    | Formats of open questions and product decisions, how answering one clears it (and its heading, once empty, leaving `No open questions.` when none remain), and how to take product-wide IDs (with or without the next-id script) |
 
 ## documentation/
 

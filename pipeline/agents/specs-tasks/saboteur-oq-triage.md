@@ -100,7 +100,8 @@ was settled at. For each, in one change:
    amendment" instead, and leave its question in place.
 4. **Remove the question's entry** from `planning/questions.md`, in the same
    change as its decision. If it was the last question under its heading,
-   remove the heading too.
+   remove the heading too. If it was the last question in the file, leave the
+   single line `No open questions.`
 5. **Re-validate**, from the repository root, with
    `node <ai-workflows>/tools/lib/validate-rung.js <document> [--slug <slug>]`
    and the artifact's document name (`product-spec`, `feature-index`,

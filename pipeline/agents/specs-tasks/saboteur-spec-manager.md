@@ -65,7 +65,7 @@ main session.
 5. Raise every question the document leaves open in `planning/questions.md`,
    in the format of the `record-formats` skill: under `## Product` for the
    product spec and the index, under `## <slug>` for a feature's documents.
-   Never put open questions in the document itself. Do NOT attempt to resolve
+   If the file holds only `No open questions.`, replace that line. Never put open questions in the document itself. Do NOT attempt to resolve
    them — that is a separate, gated stage handled by the pipeline lead.
 6. Update the feature's `planning/index.md` entry where the skill says to:
    the requirements file adds its new IDs to **Owns** and both it and the spec

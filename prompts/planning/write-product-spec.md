@@ -14,6 +14,9 @@ versions:
     - version: 2.0.0
       date: 2026-12-05
       note: Saboteur document structure — specs/product.md covering every milestone, no milestone scope, questions in planning/questions.md, product-wide IDs, one provenance line per requirement
+    - version: 2.0.1
+      date: 2026-12-07
+      note: Empty questions file — raising a question replaces "No open questions."; answering the last one leaves it, and removes an emptied heading
 ---
 
 # Write a product spec from a concept document
@@ -162,7 +165,8 @@ IDs:
 
 Questions:
 - The spec holds no open questions. Raise each in planning/questions.md
-  under "## Product", in this form, taking OQ numbers the same way:
+  under "## Product" (if the file holds only "No open questions.", replace
+  that line), in this form, taking OQ numbers the same way:
 
   ### OQ-N: [Question]
   - Concerns: [link to specs/product.md]
@@ -247,7 +251,7 @@ Capabilities no milestone covers.
 
 Raise questions in planning/questions.md under "## Product" as
 "### OQ-N: [Question]" with "- Concerns:", "- Raised:" and "- Impact:"
-lines, never in the spec. Take FR, US and OQ numbers from next-id.js when the
+lines, never in the spec. If the file holds only "No open questions.", replace that line. Take FR, US and OQ numbers from next-id.js when the
 repository already has some (or ask me for them if you cannot run it);
 otherwise start at 1.
 ```
@@ -294,6 +298,7 @@ Used by the compiled Claude skill to rewrite the prompt's placeholders.
    each answer, edit the affected requirements in place, record the decision in
    `specs/product.decisions.md` tagged `(Owner, YYYY-MM-DD)`, point each
    requirement's Source line at it, and remove the question from
-   `planning/questions.md`.
+   `planning/questions.md`, with its heading if it was the last under it; if
+   none remain, leave the single line `No open questions.`
 2. After the spec is saved, offer the next step: break the product into
    features with `/saboteur-break-into-features`.

@@ -203,6 +203,14 @@ asking for the old fields.
 | `pipeline/agents/specs-tasks/saboteur-spec-manager.md` | Recommended            | Schema ids it validates against                    |
 | `CHANGELOG.md`                                         | **Required**           | Add entry                                          |
 
+The rules for emptying the file live in the same places and change together:
+an answered question's emptied heading is removed, and a file with no
+questions left holds the single line `No open questions.`, which the next
+question replaces. They are stated in `record-formats`, triage's Record mode,
+spec-manager's Writing step 5, the five planning prompts that raise questions
+(`break-into-features.md` included), and the wrap-ups of `write-product-spec.md`
+and `write-feature-spec.md`, which answer them outside a run.
+
 ### Renaming a pipeline agent
 
 Agent definitions are contracts. `saboteur-ship` delegates by name and expects a

@@ -72,13 +72,18 @@ Every other document's place comes from the Saboteur document structure,
 about where something goes, read the structure's answer; if it has one, it is
 not a question.
 
-When my answer would put a document somewhere the structure does not, say what
-that costs before acting on it, quoting the structure's line: agents and checks
-find documents at their conventional paths. A document elsewhere is not
+When my answer would put a document somewhere the structure does not, or leave
+out a document the structure requires, that is a departure. Before acting on
+it, quote the structure's line and say what it costs: agents and checks find
+documents only at their conventional paths. A document elsewhere is not
 checked by `validate-rung.js`, a requirements file elsewhere drops out of the
 coverage check, and the next stage will not find it. Before the plan is
 approved, the gate hook also denies any write outside `specs/` and
-`planning/`. Then do what I decide.
+`planning/`. If I still choose the departure, record it as a decision in
+`specs/product.decisions.md`, in the record-formats format, tagged with the
+current gate. The decision names the structure's rule, the path used instead
+(if any), and the feature's slug if the departure covers one feature; its
+evidence is the cost you told me. Then do it.
 
 You may enter partway up when a rung's artifact already exists. A new idea for
 a product that already has a concept, product spec and index enters at rung 4:
@@ -231,13 +236,15 @@ plan, and pass `<ai-workflows>` in every delegation to spec-manager, triage
 and the orchestrator, and `<standards>` in every delegation to spec-manager
 and triage.
 
-Make sure `.gitignore` ignores the pipeline's run state. Add only the lines
-that are missing, creating the file if there is none:
+Make sure `.gitignore` ignores the pipeline's run state and evidence logs, as
+the document structure requires. Add only the lines that are missing, creating
+the file if there is none:
 
 ```
 .claude/.pipeline-active
 .claude/.plan-approved
 .claude/worktrees/
+specs/features/*/evidence/logs/
 ```
 
 Do it before the markers exist, and list the change in the run plan.
@@ -265,8 +272,14 @@ Stage 6, Stage 7 and Stage 8.5. If there is none and the feature changes what
 a user sees, say so at Gate 0: surface defects will then first be found by
 hand.
 
-GATE 0: Present the run plan and ask the two questions below. A reply of
-`defaults` accepts both defaults. Do not continue until I answer.
+Check for a root `CLAUDE.md`, and for a decision in
+`specs/product.decisions.md` declining one. The document structure requires a
+root `CLAUDE.md` from a repository's first pull request unless the owner has
+declined one. Show one line for it in the run plan: `exists`, `declined`
+(naming the decision), or `write at Stage 8`.
+
+GATE 0: Present the run plan and ask the questions below. A reply of
+`defaults` accepts every default. Do not continue until I answer.
 
 Ask which approval mode this run uses, defaulting to `standard`:
 
@@ -286,6 +299,16 @@ not seen agents work on files. It changes only what you say, never what the
 run does: the same rungs, gates, files and checks, and no subagent is told.
 It combines with either approval mode. Record it in the run plan. When it is
 on, follow **Demo mode** below.
+
+When the repository has neither a root `CLAUDE.md` nor a decision declining
+one, also ask whether to write one, defaulting to `write`: the scribe writes
+it at Stage 8, once the code and its commands exist. Before I answer, tell me
+what declining loses, as the structure states it: a new session has no
+pointer to the document structure, a code standard's rule that the root
+`CLAUDE.md` links to it cannot be met, and this pipeline has nowhere to read
+the project's surfaces from. A decline is a departure: record it at Gate 0 as
+above, tagged `(Gate 0, YYYY-MM-DD)`, naming the structure's root `CLAUDE.md`
+rule, with those losses as its evidence, and mark the line `declined`.
 
 ## Stage 1 — Product spec (rung 2)
 
@@ -410,6 +433,10 @@ GATE 7: Stop and let me choose skip / resolve / cancel.
 
 Delegate to saboteur-scribe with the change set from this run so it can reconcile
 documentation against what shipped. Include its updates in the review below.
+
+When the run plan says `CLAUDE.md: write at Stage 8`, ask the scribe in the
+same delegation to write the first root `CLAUDE.md`. Pass it `<standards>`
+and the project's surfaces, if any were declared during the run.
 
 ## Stage 8.5 — Exercise it
 
