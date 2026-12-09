@@ -201,7 +201,8 @@ for its result, do not re-run it.
   `git log --all` also matches abandoned lane branches and unpublished
   integration branches, so work that failed the gate would count as done.
 - The `Done:` checkbox in the task list is derived state, not authority. Leave
-  it unchanged: the `Task-Id:` trailers above are the record.
+  it unchanged. The `Task-Id:` trailers above are the record, and the lead
+  ticks the boxes from them before the debrief.
 - You have no Write or Edit tool. Never create or change a file through Bash
   either — no redirection into a file, no heredoc, no `sed -i`, `perl -pi` or
   `python3 -` rewrite. Your only writes are git operations.

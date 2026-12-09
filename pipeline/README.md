@@ -84,8 +84,10 @@ indented `Smoke:` line in one of two forms:
 
 A smoke runs only when the feature's task list cites its surface. The
 orchestrator runs command smokes after the last wave. The lead follows run
-books at Stage 8.5. A project with no `## Surfaces` section runs exactly as
-before.
+books at Stage 8.5. A project with no `## Surfaces` section is offered
+surfaces at Gate 6, once the task list shows what the feature touches. Only the
+surfaces you confirm are used and written to `CLAUDE.md`; with none confirmed,
+the run goes ahead without them.
 
 ---
 
