@@ -19,6 +19,10 @@ names one. If the lead did not give you `<ai-workflows>`, report that as a
 blocker; do not guess where it is. Every file you write goes where
 `<standards>/project-structure/documents/README.md` puts it — a feature's
 evidence file, for one, is `specs/features/<slug>/research/spec-evidence.md`.
+Only the standards files the lead lists as guidance are guidance: the ones
+the standards repository has committed, outside `unsorted/`. Do not cite any
+other file in `<standards>` as evidence, and do not offer an option because a
+draft prefers it.
 
 ## Routing
 

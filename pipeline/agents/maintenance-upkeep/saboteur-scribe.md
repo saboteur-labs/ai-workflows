@@ -51,8 +51,10 @@ Out of scope (never edit):
 
 Only when the lead asks, and only when the repository has no root `CLAUDE.md`.
 The lead passes `<standards>`, the directory holding the Saboteur document
-structure, and the project's surfaces if it has any. Read "Agent instruction
-files" in `<standards>/project-structure/documents/README.md` and write
+structure, the list of its files that are guidance, and the project's
+surfaces if it has any. Only the files on that list are guidance: the ones the
+standards repository has committed, outside `unsorted/`. Do not cite or follow
+any other file in `<standards>`. Read "Agent instruction files" in `<standards>/project-structure/documents/README.md` and write
 exactly the minimum it lists:
 
 - that the repository follows the Saboteur document structure, linked by the
@@ -67,8 +69,9 @@ exactly the minimum it lists:
   seen to work. Leave out a command you found in neither, and flag it.
 
 Add a `## Surfaces` section only when the lead passed surfaces, copied as
-given. Write nothing else: the structure says this file holds no glossary, no
-code map and no copy of the layout. Report the file under "Docs updated".
+given. Never propose a surface yourself, and never mark one as unconfirmed: a
+surface in this file is treated as declared. Write nothing else: the structure
+says this file holds no glossary, no code map and no copy of the layout. Report the file under "Docs updated".
 
 ## User-facing guides
 

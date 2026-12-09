@@ -24,7 +24,10 @@ The lead gives you the path of the ai-workflows checkout as `<ai-workflows>`
 and of the standards repository as `<standards>`. If it did not give you
 `<ai-workflows>`, report that as a blocker; do not guess where it is.
 `<standards>/project-structure/documents/README.md` is the evidence for any
-question about where a document or file goes.
+question about where a document or file goes. Only the standards files the
+lead lists as guidance are guidance: the ones the standards repository has
+committed, outside `unsorted/`. Do not cite any other file in `<standards>` as
+evidence, and do not offer an option because a draft prefers it.
 
 Bash runs two scripts and nothing else:
 `<ai-workflows>/tools/lib/validate-rung.js` and
@@ -91,8 +94,10 @@ was settled at. For each, in one change:
     - shapes the architecture -> do not write an ADR yourself; report it as
       "needs an ADR" for the lead.
 2. **Edit what the answer changes, in place,** only in a record that is not
-   yet approved (the artifact at its own gate, before approval). Point each
-   changed requirement's Source line at the decision. An answer that adds a
+   yet approved (the artifact at its own gate, before approval). The artifact
+   you are triaging is never approved: triage runs before its gate. The
+   records the lead marks approved are the ones above it on the ladder. Point
+   each changed requirement's Source line at the decision. An answer that adds a
    requirement adds it with the next free ID from next-id.js, and adds that ID
    to the feature's **Owns** line in `planning/index.md`.
 3. **Never edit an approved record** — the product spec after Gate 1, an

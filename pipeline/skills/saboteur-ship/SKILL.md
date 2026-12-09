@@ -127,9 +127,10 @@ answers it by implication, and nobody is asked.
 
 Run this after each spec artifact validates, before its gate:
 
-1. Delegate to `saboteur-oq-triage` (triage mode) with the artifact's path
-   and its heading in `planning/questions.md`. If it reports "Nothing to
-   resolve", say so at the gate and move on.
+1. Delegate to `saboteur-oq-triage` (triage mode) with the artifact's path,
+   its heading in `planning/questions.md`, and which records are approved
+   (never the artifact itself: triage runs before its gate). If it reports
+   "Nothing to resolve", say so at the gate and move on.
 2. Present its "Resolved from evidence" list — these are proposals with
    evidence, not decisions already made.
    - Standard mode: present them for confirmation, flagging any marked low
@@ -230,6 +231,14 @@ Rules for everything demo mode says:
 - `<standards>`: a directory holding `project-structure/documents/README.md`.
   Look beside the ai-workflows checkout first, then search the directories you
   can read.
+
+Only what the standards repository has committed is guidance, and `unsorted/`
+never is, committed or not. Work out that list once
+(`git -C <standards> ls-files`, minus `unsorted/`), show it in the run plan,
+and pass it with `<standards>` in every delegation; the agents read nothing
+else there as guidance. Do not cite an untracked file or anything under
+`unsorted/` as evidence, and do not offer an option because a draft prefers
+it.
 
 If either cannot be found, ask me for its location. Show both paths in the run
 plan, and pass `<ai-workflows>` in every delegation to spec-manager, triage
@@ -398,6 +407,11 @@ Delegate to saboteur-spec-manager: run the `saboteur-break-into-tasks` skill
 against the finalized feature spec, saving to
 `specs/features/{slug}/{slug}.tasks.md`.
 Pass it the project's surfaces, if any, as the target surfaces for rule 8.
+Tell it that implementers have file and shell tools, and through the shell
+whatever the project itself installs (a browser test runner in its dev
+dependencies, for one). Every done condition they own must be checkable that
+way. A check that needs a browser or a device the project does not provide
+belongs to one task you run at Stage 8.5, named as such in the list.
 Validate with `validate-rung.js task-list --slug <slug>` — the orchestrator
 hard-gates on the same schema at its entry, so a task list that fails here
 will not run. Do not enter plan mode — this stage is the plan.
@@ -409,6 +423,13 @@ the total task count), `serial_runs`, and any `directory_entries` or
 declared one, say so — a long chain is cheaper to split now than to wait
 through. If the project lists surfaces, show which surfaces the task list
 cites, and name any user-facing task whose done condition cites none of them.
+If the project declares no surfaces and the feature changes what a user sees,
+propose the surfaces the task list implies (name, how to reach it, `agent` or
+`hardware`), in the format of "Declaring surfaces" in the pipeline README, and
+ask me to confirm, edit or decline each. Only what I confirm is declared: show
+it in the run plan, have the task list cite it, and carry it into Stage 7,
+Stage 8 and Stage 8.5 as declared. Feature-specific check steps are not part
+of a surface.
 In delegated mode, this gate also carries the requirements file and the
 feature spec in full, their "Accepted from evidence" lists, and any decisions
 recorded at triage; an edit to the requirements sends the spec and task list
@@ -436,13 +457,21 @@ documentation against what shipped. Include its updates in the review below.
 
 When the run plan says `CLAUDE.md: write at Stage 8`, ask the scribe in the
 same delegation to write the first root `CLAUDE.md`. Pass it `<standards>`
-and the project's surfaces, if any were declared during the run.
+and the project's surfaces, if any were declared during the run. Pass only
+surfaces I declared or confirmed; do not ask the scribe to propose one.
 
 ## Stage 8.5 — Exercise it
 
 Run the feature in the real app and use it as a user would, before the debrief.
 A green suite proves the code the tests cover behaves as the tests say; it does
 not prove the surface works. Use the `run` skill.
+
+Use the tools this session has, and drivers the project itself depends on. If
+they cannot reach the surface (for example, the browser extension cannot open
+`file://` pages), stop and tell me what is missing, with the options you see:
+a setting I can change, a tool I can approve, or a checklist I run by hand. Do
+not search the machine for another project's tooling, write your own driver,
+or run outside the sandbox to get around the gap unless I choose that option.
 
 If the project lists surfaces, before asking me for anything:
 
@@ -462,6 +491,12 @@ plainly in the debrief and name what is therefore unverified — do not let
 passing tests stand in for a claim nobody checked.
 
 ## Stage 9 — Debrief
+
+First tick the task list's `Done:` box for each task whose `Task-Id:` trailer
+is on the feature branch (`git log <feature-branch> --grep='^Task-Id: N$'`),
+and for the Stage 8.5 task if every check in it passed. Leave a skipped or
+halted task unticked. Re-validate the task list with `validate-rung.js` and
+commit the change on the feature branch.
 
 Summarize what changed: files, commits, test results, doc updates, and anything
 deferred or that deviated from the plan.

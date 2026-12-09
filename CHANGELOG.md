@@ -80,6 +80,30 @@ bottom, and open a new empty `[Unreleased]` block above it.
 
 ### Changed
 
+- saboteur-ship fixes from the second testbed-alpha run (2026-12-07 to
+  2026-12-09), which reached Gate 8:
+  - Only what the standards repository has committed is guidance, and
+    `unsorted/` never is. The lead lists those files at Stage 0 and passes
+    the list; triage, spec-manager and the scribe read nothing else there as
+    guidance. The run had taken a stack option and `package.json` metadata
+    from drafts in `unsorted/`
+  - A project with no declared surfaces is offered them at Gate 6, once the
+    task list shows what the feature touches. Only confirmed surfaces are
+    used and written to `CLAUDE.md`; the scribe never proposes one. The run
+    had written an unconfirmed surface the next run would read as declared
+  - Triage is told which records are approved, and that the artifact it
+    triages never is. The run's triage had called an unapproved
+    requirements file approved
+  - The task list is told what implementers can run: file and shell tools,
+    and whatever the project itself installs. A check needing a browser or
+    device the project does not provide goes to a task the lead runs at
+    Stage 8.5
+  - When Stage 8.5's tools cannot reach a surface, the lead stops and says
+    what is missing, rather than searching the machine for another project's
+    tooling, writing its own driver or running outside the sandbox
+  - The lead ticks the task list's `Done:` boxes at the start of Stage 9,
+    from the `Task-Id:` trailers on the feature branch; none were ticked
+
 - saboteur-ship follows the document structure's decisions of 2026-12-06 and
   2026-12-07 (the standards repository's pending items 21–24):
   - Stage 0 also ignores evidence logs, `specs/features/*/evidence/logs/`
