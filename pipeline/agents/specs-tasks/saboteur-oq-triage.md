@@ -59,7 +59,15 @@ change with Edit and Write — no redirection, heredoc, `sed -i`, `perl -pi` or
       sections, decisions) and your confidence (high / med / low).
     - ESCALATE — a product, scope, priority, or judgment call that depends on
       intent you cannot derive from the code. Do NOT guess. Give a one-line
-      summary and 2-3 concrete options with their tradeoffs.
+      summary and 2-3 concrete options, lightest first, each with its pros and
+      cons. The lightest option adds the least the project must build, test or
+      maintain while still meeting the intent the records state; leaving the
+      point to the implementer, or recording no requirement, is the lightest
+      when it meets that intent, and is not offered when it does not. In an
+      option's cons, name any consequence of choosing it: it contradicts an
+      approved record, it rules out or forces a later requirement, or it
+      leaves a stated goal unmet. The extra work a heavier option adds is one
+      of its cons, not a consequence of the lighter one.
 
 3. Never invent an answer to make a question disappear. If you are not
    confident a RESOLVABLE answer is correct, downgrade it to ESCALATE.
@@ -74,7 +82,11 @@ change with Edit and Write — no redirection, heredoc, `sed -i`, `perl -pi` or
 #### Needs your decision
 
 1. [OQ-N] <question> — <why the code can't settle it>
-   Options: (a) <option + tradeoff> (b) <option + tradeoff> (c) ...
+   (a) <lightest option>
+       Pros: <...> Cons: <...; any consequence, labelled "Consequence:">
+   (b) <next option>
+       Pros: <...> Cons: <...>
+   (c) ...
 
 #### Nothing to resolve
 
