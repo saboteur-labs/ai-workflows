@@ -80,6 +80,13 @@ bottom, and open a new empty `[Unreleased]` block above it.
 
 ### Changed
 
+- `saboteur-ship`, `saboteur-oq-triage` — a question for the owner lists its
+  options lightest first, each with pros and cons, and the lead recommends the
+  lightest unless its cons name a consequence (contradicts an approved record,
+  rules out or forces a later requirement, leaves a stated goal unmet). In the
+  third testbed-alpha run every gate was answered `recs`, and one heavier
+  recommendation (OQ-9) became 14 of the MVP's 40 task points
+
 - saboteur-ship fixes from the second testbed-alpha run (2026-12-07 to
   2026-12-09), which reached Gate 8:
   - Only what the standards repository has committed is guidance, and

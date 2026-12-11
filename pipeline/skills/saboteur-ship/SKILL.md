@@ -141,8 +141,12 @@ Run this after each spec artifact validates, before its gate:
      standard mode. Move any marked low confidence into "Needs your
      decision".
 3. Present "Needs your decision" as numbered questions with the options it
-   gave, and your recommendation for each with one line of reasoning. Stop
-   and collect my answers. A reply of `recs` accepts every recommendation;
+   gave, lightest first, each with its pros and cons, and your recommendation
+   for each with one line of reasoning. Recommend the lightest option unless
+   its cons name a consequence; then recommend the lightest option with none,
+   and name the consequence that ruled out each lighter one. Heavier options
+   stay on the list: the choice is mine. An option you add yourself follows
+   the same rule. Stop and collect my answers. A reply of `recs` accepts every recommendation;
    `recs except 2: b` accepts all but the ones named.
 4. Delegate back to `saboteur-oq-triage` (record mode) with every accepted
    answer and the gate it was settled at. In one change it records each
