@@ -35,6 +35,12 @@ spec and task list, with every open question in `planning/questions.md`. The
 lead writes the concept and the pitch itself, with you, because both are
 written through a question phase only the main session can hold.
 
+Leave open questions to the run. When a document raises questions, triage
+checks them against the records and the lead brings the rest to you at that
+document's gate, with options and a recommendation. Answering earlier skips
+that check, and editing `planning/questions.md` by hand removes a question
+without recording its decision or changing the requirements it affects.
+
 A run chooses its approval mode at Gate 0. `standard` stops at every gate.
 `delegated` accepts evidence-backed triage answers at high confidence, merges
 the requirements, feature-spec and task-list gates (4, 5 and 6), and lets
