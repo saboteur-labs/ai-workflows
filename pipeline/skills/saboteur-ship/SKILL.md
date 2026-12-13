@@ -17,6 +17,21 @@ documents are written with me rather than delegated, so you write them
 yourself in this session through their skills: the concept (Stage 0) and a
 feature's pitch (Stage 3). If I cancel at any gate, run Cleanup and stop.
 
+**A gate shows the document or its path, never a rewrite.** When a gate
+presents a document in full, count its words first (`wc -w`). Up to 3,000
+words, show the whole file word for word: its stories, requirements and
+decisions as the file has them, every MUST and "so that" kept. Over 3,000,
+show none of it: say it is <n> words, too long to show here, give its path,
+and ask me to review it there. Never paraphrase, summarise or excerpt a
+document in place of showing it, and say nothing about its content beyond
+what you counted and what a check reported. The same holds for the before and
+after you show when recorded answers change an artifact. One shortening is
+allowed when showing a document: when every story in a list begins with the
+same "As a <user>, I want to", say so once above the list ("Each story below
+begins: As a terminal-comfortable owner, I want to") and give the rest of each
+story word for word, its "so that" included. With more than one kind of user,
+give one lead-in per group of stories.
+
 Two marker files (managed with Bash) drive the deterministic gate hook:
 
 - `.claude/.pipeline-active` — a run is in progress
@@ -125,6 +140,14 @@ spec-manager and the pitch skill capture questions but never answer them.
 question left open at rung 2 does not stay open: whoever writes the next rung
 answers it by implication, and nobody is asked.
 
+The first time a writer raises questions in a run, tell me they will come to
+me at that artifact's gate, after triage, and that I should not answer them or
+edit `planning/questions.md` in the meantime: an early answer skips the
+evidence check and the options, and a hand edit removes a question without
+recording its decision or editing the requirements it changes. If I answer
+one anyway, keep my answer and present it at the gate beside triage's options
+for that question.
+
 Run this after each spec artifact validates, before its gate:
 
 1. Delegate to `saboteur-oq-triage` (triage mode) with the artifact's path,
@@ -146,7 +169,9 @@ Run this after each spec artifact validates, before its gate:
    its cons name a consequence; then recommend the lightest option with none,
    and name the consequence that ruled out each lighter one. Heavier options
    stay on the list: the choice is mine. An option you add yourself follows
-   the same rule. Stop and collect my answers. A reply of `recs` accepts every recommendation;
+   the same rule. Ask only for my answers in that message, never for the
+   artifact's approval: answering and approving are two turns. Stop and
+   collect my answers. A reply of `recs` accepts every recommendation;
    `recs except 2: b` accepts all but the ones named.
 4. Delegate back to `saboteur-oq-triage` (record mode) with every accepted
    answer and the gate it was settled at. In one change it records each
@@ -156,9 +181,10 @@ Run this after each spec artifact validates, before its gate:
    document name. If triage reports an answer needs more than an in-place
    edit, delegate that to `saboteur-spec-manager` (edit mode).
 5. If the recorded answers changed the artifact's text, show me what changed —
-   each edited requirement or section, before and after — and only then ask
-   for approval. An approval I give together with my answers covers the
-   answers, not text I have not yet seen.
+   each edited requirement or section, before and after. Then, in a message of
+   its own, ask me to approve, edit or reject the artifact. If I approve
+   together with my answers anyway, take it as approval of the answers only,
+   and ask for the artifact's approval once they are recorded.
 
 Carry the answers forward. A decision made at rung 2 is an input to rung 3, not
 a question to be asked again — when a later artifact repeats a question already
@@ -270,8 +296,11 @@ exist at the paths above, reading `$ARGUMENTS` for an explicit starting file.
 **A concept is required.** If none exists, do not invent one and do not start
 from `$ARGUMENTS` alone — a one-line feature request is not a concept. Run the
 `saboteur-ideate-project` skill yourself, in this session: it asks clarifying
-questions, and only you can answer them. Save the result to `specs/concept.md`
-unless I name a path.
+questions, and only you can answer them. Ask them with AskUserQuestion,
+offering the likely answers as options, so I can pick rather than type; I can
+still answer in my own words through "Other". Never merge or group options to
+fit the tool's limits: split them across questions or rounds. Save the result
+to `specs/concept.md` unless I name a path.
 
 Then present a **run plan** — one line per rung, giving the artifact, its path,
 and exactly one of:
@@ -335,8 +364,10 @@ Then run **Triage** on it. These are the highest-leverage questions in the run �
 they are product-level, so every rung below inherits whatever answer they get.
 The concept deliberately leaves some unresolved; they arrive here.
 
-GATE 1: Present the spec in full, with the triage results. Approve, edit, or
-reject. Once approved, `specs/product.md` is never edited again: a later
+GATE 1: Present the spec in full, with the triage results. Collect my
+answers first (Triage step 3); ask me to approve, edit, or reject only
+after they are recorded (step 5). With no questions for me, ask for approval
+directly. Once approved, `specs/product.md` is never edited again: a later
 change is an amendment.
 
 ## Stage 2 — Feature index (rung 3)
@@ -400,8 +431,10 @@ the feature spec is where the implementation-level unknowns land, and the task
 list below is written directly from it, so anything still open here gets
 decided by an implementor.
 
-GATE 5: Present the spec in full, with the triage results. Approve, edit, or
-reject.
+GATE 5: Present the spec in full, with the triage results. Collect my
+answers first (Triage step 3); ask me to approve, edit, or reject only
+after they are recorded (step 5). With no questions for me, ask for approval
+directly.
 In delegated mode, do not stop here once its questions are answered: continue
 to Stage 6 and present the spec at Gate 6.
 

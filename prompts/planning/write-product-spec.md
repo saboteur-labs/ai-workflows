@@ -17,6 +17,9 @@ versions:
     - version: 2.0.1
       date: 2026-12-07
       note: Empty questions file — raising a question replaces "No open questions."; answering the last one leaves it, and removes an emptied heading
+    - version: 2.0.2
+      date: 2026-12-11
+      note: A concept capability marked assumed or not confirmed goes to Out of Scope (Deferred), not into requirements
 ---
 
 # Write a product spec from a concept document
@@ -150,7 +153,8 @@ Bullet list of hard constraints the implementation must respect. Derive from:
 
 ## Out of Scope (Deferred)
 Bullet list of capabilities from the concept document that no milestone
-covers, each with one line on why.
+covers, each with one line on why. A capability the concept marks as assumed
+or not confirmed is not a requirement: list it here, not under a milestone.
 
 ---
 
@@ -247,7 +251,8 @@ Hard constraints derived from the concept's Caveats & Pitfalls and
 Technical Considerations.
 
 ## Out of Scope (Deferred)
-Capabilities no milestone covers.
+Capabilities no milestone covers. A capability the concept marks as assumed
+or not confirmed is not a requirement: list it here, not under a milestone.
 
 Raise questions in planning/questions.md under "## Product" as
 "### OQ-N: [Question]" with "- Concerns:", "- Raised:" and "- Impact:"

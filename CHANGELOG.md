@@ -80,6 +80,45 @@ bottom, and open a new empty `[Unreleased]` block above it.
 
 ### Changed
 
+- `saboteur-ship` — answering triage's questions and approving the artifact
+  are two turns: the lead asks only for answers, records them, shows any
+  changed text, and then asks for approval in a message of its own. An
+  approval sent with the answers counts for the answers only. A testbed-alpha
+  Gate 1 had asked for both in one reply
+
+- `saboteur-ship` — Stage 0 asks the ideation questions with AskUserQuestion,
+  likely answers as options and own words through "Other", and never merges or
+  groups options to fit the tool's limits. Across 15 sessions that ran the
+  pipeline or ideation, 262 of 279 tool answers were a picked option, and one
+  testbed-alpha intake was asked in plain text
+
+- `saboteur-ship` — a document a gate presents in full is shown word for word
+  if it is 3,000 words or fewer, and otherwise only by its word count and path;
+  it is never paraphrased, summarised or excerpted. A story prefix shared by
+  every story may be stated once above the list. At Gate 1 of a testbed-alpha
+  run the lead had reworded the stories and requirements, dropping MUSTs and
+  every "so that"
+
+- `saboteur-ship` — the first time a run raises questions, the lead tells the
+  owner to wait for them at the gate after triage and not to edit
+  `planning/questions.md`; an early answer is kept and shown at the gate beside
+  triage's options. `pipeline/README.md` says the same
+
+- `ideate-project` 1.2.0, `write-product-spec` 2.0.2 — an option the owner did
+  not pick at intake stays out of the concept. Each left-out option is asked
+  about once more and gets its own answer, never grouped with others or
+  decided by silence: deferred options go to the post-v2 backlog, rejected ones
+  become decisions in `specs/product.decisions.md` tagged `(Owner, …)`. The
+  product spec does not turn a capability marked assumed into requirements. In
+  the fourth testbed-alpha run an unanswered roadmap question became US-6 to
+  US-9 and FR-9 to FR-14
+  Counts in the concept are ceilings, not targets: nothing the owner did not
+  say or confirm is added, a milestone with nothing in it is left out, and
+  open questions are about what the owner said. A testbed-alpha concept had
+  filled an empty v2 with two candidates the owner was never offered
+  A rejected option is recorded only in the decisions file, not repeated in
+  "What This Is Not"
+
 - `saboteur-ship`, `saboteur-oq-triage` — a question for the owner lists its
   options lightest first, each with pros and cons, and the lead recommends the
   lightest unless its cons name a consequence (contradicts an approved record,

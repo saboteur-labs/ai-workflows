@@ -13,6 +13,9 @@ versions:
     - version: 1.1.0
       date: 2026-12-05
       note: Milestone lead-in names are read by check-outputs.js as the product's milestones; a single feature now starts as a pitch
+    - version: 1.2.0
+      date: 2026-12-11
+      note: An option the owner did not pick stays out of the concept; each left-out option is asked about once more and answered on its own, deferred (backlog) or rejected (a decision in specs/product.decisions.md); counts are ceilings, and nothing the owner did not say is added
 ---
 
 # Ideate a project
@@ -101,6 +104,25 @@ Useful question areas:
 Use fewer questions if the idea is already specific. Do not ask about
 implementation technology unless the user has raised it as a constraint.
 
+When a question offers options, only the options I pick are part of the
+concept. If I leave any option out, whether I picked some or none, ask once
+more, naming each option left out: is it deferred or rejected? Each option left
+out gets its own answer, deferred or rejected: do not group options under one
+choice, do not merge left-out options from different questions into one
+question, and do not treat an option I leave unanswered as either. If the
+question format limits how many choices a question holds, ask one question per
+left-out option, with the choices deferred and rejected, in as few rounds as
+that format allows. An option left out is never a
+capability, a milestone item or an assumption; never mark one as assumed in
+place of asking. Put the deferred options in the post-v2 backlog, in one line.
+Record each rejected option as a decision in `specs/product.decisions.md`, in
+the decisions format of the record-formats skill: a heading such as
+"### Weighted entries are not pursued", the decision, the tag
+`(Owner, YYYY-MM-DD)`, and as evidence the question it was offered under and
+my answer. Create the file with its `# Product decisions` heading if it does
+not exist. If you cannot write files, give those entries after the concept
+document.
+
 Wait for the user's answers before producing the concept document.
 
 ## Step 2 — Concept document
@@ -114,6 +136,14 @@ you are doing so and invite the user to correct any assumptions.
 {{/if}}
 
 Produce the concept document using the following structure:
+
+Write only what I said or confirmed. Every capability, milestone item and
+scope boundary comes from my idea or my answers, or is something the core
+value cannot work without, and then say which. The counts below are
+ceilings, not targets: write fewer when that is all I gave you, and leave a
+milestone out when nothing belongs in it. Do not add anything I did not
+mention, not as a "candidate", not as a "low confidence" item, and not as an
+open question asking whether to include it.
 
 ---
 
@@ -135,25 +165,26 @@ Write for a technical reader who is unfamiliar with the space. Focus on what
 and why — not how it is built.
 
 ### Key Capabilities
-Bullet list of 5–8 things this product or tool enables. Write as user-facing
+Bullet list of up to 8 things this product or tool enables, each from my
+idea or answers. Write as user-facing
 outcomes: "Users can X" or "The system allows Y." This is not a feature
 checklist — focus on what matters to the target audience.
 
 ### Feature Milestones
-Group deliverable features into three phases. Draw from the key capabilities
-above and add any implied features the concept requires.
+Group deliverable features into up to three phases. Draw from the key
+capabilities above, adding only features the core value cannot work without.
+Leave out a phase with nothing in it.
 
 **MVP** — The smallest version that lets a user experience the core value
-proposition. A user should get the primary benefit from MVP alone. Aim for
-3–5 items.
+proposition. A user should get the primary benefit from MVP alone. At most
+5 items.
 
 **v1** — The first full release. Adds what is needed for the product to be
 genuinely useful to the target audience day-to-day, not just demonstrable.
-Aim for 3–5 items.
+At most 5 items.
 
 **v2** — A follow-on release. Addresses secondary audiences, power users, or
-the highest-value expansions suggested by the competitive landscape. Aim for
-3–5 items.
+expansions I asked for. At most 5 items.
 
 For each item: one line stating the feature and why it belongs in that
 milestone rather than the next one.
@@ -170,8 +201,10 @@ against them, so keep each name short and unique, and do not rename one
 later except by an amendment.
 
 ### What This Is Not
-Bullet list of at least 3 things explicitly out of scope. These prevent scope
-creep when the concept becomes a spec.
+Bullet list of the limits the idea itself sets; none if there are none. An
+option I rejected is recorded only as a decision in
+`specs/product.decisions.md`, not repeated here. These prevent scope creep
+when the concept becomes a spec.
 
 ### Competitive Landscape
 For each comparable product, tool, or approach (aim for 3–5):
@@ -210,9 +243,10 @@ Omit this section entirely if no technical considerations are meaningfully
 differentiated for this idea.
 
 ### Open Questions
-Bullet list of at least 3 questions that must be answered before a full spec
-can be written. These are the unresolved decisions that would block a
-speccing session.
+Bullet list of questions about what I said that must be answered before a
+full spec can be written; none if there are none. These are the unresolved
+decisions that would block a speccing session. Never ask whether to add
+something I did not mention.
 
 ### Next Steps
 1–2 sentences. If the concept is ready to be specced, say so and name the
@@ -285,6 +319,14 @@ in the most important unknowns. Wait for the user's answers.
 
 Produce a concept document with these sections:
 
+Write only what I said or confirmed. Every capability, milestone item and
+scope boundary comes from my idea or my answers, or is something the core
+value cannot work without, and then say which. The counts below are
+ceilings, not targets: write fewer when that is all I gave you, and leave a
+milestone out when nothing belongs in it. Do not add anything I did not
+mention, not as a "candidate", not as a "low confidence" item, and not as an
+open question asking whether to include it.
+
 ## Concept: [Working title]
 
 ### Problem & Value
@@ -297,19 +339,21 @@ Specific primary audience; secondary if relevant.
 2 paragraphs — what it is and why it works that way. No implementation detail.
 
 ### Key Capabilities
-5–8 user-facing outcomes as bullets.
+Up to 8 user-facing outcomes as bullets, each from my idea or answers.
 
 ### Feature Milestones
-Group deliverable features into three phases:
+Group deliverable features into up to three phases; leave out a phase with
+nothing in it:
 
-**MVP** — 3–5 features that let a user experience the core value proposition.
-**v1** — 3–5 features that make it genuinely useful day-to-day.
-**v2** — 3–5 features for secondary audiences or high-value expansions.
+**MVP** — at most 5 features that let a user experience the core value proposition.
+**v1** — at most 5 features that make it genuinely useful day-to-day.
+**v2** — at most 5 features for secondary audiences or expansions I asked for.
 
 One line per feature: what it is and why it belongs in that phase.
 
 ### What This Is Not
-At least 3 explicit scope boundaries.
+Limits the idea itself sets; none if none. A rejected option is recorded
+only as a decision, not repeated here.
 
 ### Competitive Landscape
 The user should supply 2–3 comparable products or tools. For each:
@@ -328,7 +372,8 @@ At least 3 risks: one market/adoption, one execution, one assumption.
 Be specific.
 
 ### Open Questions
-At least 3 questions that must be answered before a spec can be written.
+Questions about what I said that must be answered before a spec; none if
+none.
 
 ### Next Steps
 1–2 sentences. If ready to spec, name the prompt by name, without a file path:
