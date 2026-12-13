@@ -58,8 +58,8 @@ to the relevant project's `.claude/skills/`).
 
 | Prompt                                                                 | Budget | Description                                                      |
 | ---------------------------------------------------------------------- | ------ | ---------------------------------------------------------------- |
-| [`planning/ideate-project.md`](./planning/ideate-project.md)           | medium | Develop a bare-bones idea into a structured concept with competitive analysis |
-| [`planning/write-product-spec.md`](./planning/write-product-spec.md)   | medium | Expand a concept document into `specs/product.md`, covering every milestone with product-wide requirement IDs |
+| [`planning/ideate-project.md`](./planning/ideate-project.md)           | medium | Develop a bare-bones idea into a structured concept with competitive analysis, keeping only the options you pick: each one left out is deferred to the backlog or recorded as a rejected decision |
+| [`planning/write-product-spec.md`](./planning/write-product-spec.md)   | medium | Expand a concept document into `specs/product.md`, covering every milestone with product-wide requirement IDs; a capability the concept marks as assumed goes to Out of Scope |
 | [`planning/break-into-features.md`](./planning/break-into-features.md) | medium | Break the product spec into vertical-slice features in `planning/index.md`, each requirement owned by one feature |
 | [`planning/write-pitch.md`](./planning/write-pitch.md)                 | low    | Write a feature's pitch with the owner: what it is and why, with no requirements |
 | [`planning/write-requirements.md`](./planning/write-requirements.md)   | low    | Write the requirements a feature adds, with new product-wide IDs, and record its ownership in the index |
