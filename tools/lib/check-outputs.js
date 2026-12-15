@@ -758,6 +758,13 @@ function checkValuesFrom(where, val, spec, ctx, errors, warnings) {
   }
   const allowed = [...ctx.milestones, ...literals];
   if (!allowed.includes(val.trim())) {
+    if (ctx.milestones.length === 0) {
+      errors.push(`${where}: "${val.trim()}" is not a current milestone: specs/concept.md has none. ` +
+        'Milestones are read from bold lead-ins such as `**MVP** — …` under its Feature Milestones ' +
+        'heading; a heading such as `### MVP` ends that section and is not read' +
+        (literals.length ? `. Other allowed values: ${literals.join(', ')}` : ''));
+      return;
+    }
     errors.push(`${where}: "${val.trim()}" is not a current milestone; expected one of ${allowed.join(', ')}`);
   }
 }

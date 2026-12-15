@@ -81,7 +81,7 @@ one skill does not justify the flag.
 
 | Skill                                                | Budget | Description                                                                 |
 | ---------------------------------------------------- | ------ | --------------------------------------------------------------------------- |
-| [`saboteur-onboard-pipeline/`](./saboteur-onboard-pipeline/) | medium | Bring a repo that predates the pipeline up to the ladder state a run expects; finds the ai-workflows checkout it validates with from its own install |
+| [`saboteur-onboard-pipeline/`](./saboteur-onboard-pipeline/) | medium | Bring a repo that predates the pipeline up to the ladder state a run expects; finds the ai-workflows checkout it validates with from its own install; repairs existing records in form only and marks built work shipped in the index, never with a milestone |
 
 ## observability
 

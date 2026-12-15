@@ -451,6 +451,19 @@ test('a group heading can draw its value from the milestones', () => {
   assert.match(bad.errors[0], /"Beta" is not a current milestone/);
 });
 
+test('a concept with milestones as headings reports that none were read', () => {
+  const root = tmpdir();
+  write(root, 'specs/concept.md', [
+    '## Concept: X', '', '## Feature Milestones', '',
+    '### MVP — the core', '', 'Text.', '', '### v1 — more', '',
+  ].join('\n'));
+  const r = validateAt(root, 'planning/index.md', MILESTONE_SCHEMA, '### a\n- Milestone: MVP\n- Depends on: none\n');
+  assert.equal(r.errors.length, 1);
+  assert.match(r.errors[0], /"MVP" is not a current milestone: specs\/concept\.md has none/);
+  assert.match(r.errors[0], /\*\*MVP\*\* — …/);
+  assert.match(r.errors[0], /Other allowed values: chore/);
+});
+
 test('slug IDs are referenced by name in acyclic checks', () => {
   const r = validate(MILESTONE_SCHEMA,
     '### a\n- Milestone: v1\n- Depends on: b\n\n### b\n- Milestone: v1\n- Depends on: `a`\n');

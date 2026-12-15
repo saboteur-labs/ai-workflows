@@ -80,6 +80,23 @@ bottom, and open a new empty `[Unreleased]` block above it.
 
 ### Changed
 
+- `tools/lib/check-outputs.js` — when the concept yields no milestones, a
+  milestone value's error says so and names the format the validator reads
+  (`**MVP** — …` lead-ins under Feature Milestones; a `### MVP` heading ends the
+  section). It had printed "expected one of" with an empty list, and an
+  onboarding run on creator-metadata spent a scratch experiment finding the
+  cause. Test in `check-outputs.test.js`
+
+- `saboteur-onboard-pipeline` 1.2 — built work keeps the milestone the concept
+  gives it and is marked `Status: shipped` in `planning/index.md`; the skill no
+  longer asks for a `Shipped` milestone, which stored a status a second time and
+  changed the concept's plan. An existing concept or product spec is repaired in
+  form only, per the document structure's Existing apps rules, and no
+  requirements are written for milestones it left out. The plan-gate exemption
+  now lists `planning/`, as the hook does. An onboarding run on creator-metadata
+  had offered the `Shipped` milestone and a v1/v2 requirements interview as
+  repairs
+
 - `saboteur-ship` — answering triage's questions and approving the artifact
   are two turns: the lead asks only for answers, records them, shows any
   changed text, and then asks for approval in a message of its own. An
