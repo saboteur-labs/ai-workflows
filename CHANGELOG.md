@@ -80,6 +80,12 @@ bottom, and open a new empty `[Unreleased]` block above it.
 
 ### Changed
 
+- `saboteur-onboard-pipeline` 1.3 — a question or decision moved out of an
+  existing document is tagged `Owner` with the date of the commit that first
+  added it, found with `git log -S`, not the date of the onboarding run. An
+  onboarding run on creator-metadata had stamped questions first recorded on
+  2026-08-21 as raised on 2026-12-14
+
 - `tools/lib/check-outputs.js` — when the concept yields no milestones, a
   milestone value's error says so and names the format the validator reads
   (`**MVP** — …` lead-ins under Feature Milestones; a `### MVP` heading ends the

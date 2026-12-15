@@ -23,7 +23,7 @@ compatibility: >
     at the repair step; the report step is read-only.
 metadata:
     author: saboteur-labs
-    version: "1.2"
+    version: "1.3"
     context-budget: medium
     interfaces: cli, ide
 ---
@@ -353,6 +353,12 @@ header fields, its heading format, and its open questions moved to
 scope as they stand. If it leaves out a milestone the concept sets, do not write
 requirements for it: that work arrives later, through a pitch and a requirements
 file.
+
+A question or decision moved out of an existing document keeps when it was
+first recorded: tag it `Owner` with the date of the commit that first added it
+(`git log -S '<ID>:' --format=%cs -- <old path> | tail -1`), never the date of
+the onboarding run. If git has no history for it, use the onboarding date and
+say so in its Impact or Evidence.
 
 ---
 
