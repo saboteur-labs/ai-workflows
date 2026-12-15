@@ -23,7 +23,7 @@ compatibility: >
     at the repair step; the report step is read-only.
 metadata:
     author: saboteur-labs
-    version: "1.1"
+    version: "1.2"
     context-budget: medium
     interfaces: cli, ide
 ---
@@ -168,7 +168,7 @@ separate column of the report, marked as such.
 
 The plan-gate hook (`PreToolUse` on `Write`/`Edit`) denies every write while a
 run is active and the plan is not yet approved, exempting only paths under
-`specs/` and `.claude/` relative to the project directory. A subagent that hits
+`specs/`, `planning/` and `.claude/` relative to the project directory. A subagent that hits
 that denial loses its whole run rather than retrying.
 
 So a repository that keeps its specs in `docs/` has a live problem, not a
@@ -197,7 +197,7 @@ Three mechanical checks, all cheap:
    repair time is enough.
 2. **No stale marker files.** `.claude/.pipeline-active` left behind by an
    aborted run puts the repository in a permanently gated state: every write
-   outside `specs/` and `.claude/` is denied, with a message about a plan gate
+   outside `specs/`, `planning/` and `.claude/` is denied, with a message about a plan gate
    for a run that ended days ago. Check for it, and check whether a run is
    genuinely in progress before proposing its removal.
 
@@ -313,12 +313,13 @@ that it was inferred from an existing codebase.
 saving to `specs/product.md`. Validate against `sab.product-spec/2`.
 
 For an existing product, the spec has to cover behaviour that already ships as
-well as what comes next. The schema groups functional requirements under
-`### {milestone} Requirements` headings and checks each milestone against the
-concept's Feature Milestones, so the concept needs a milestone that names the
-distinction — `Shipped`, then whatever is planned. A product spec that describes
-only the future silently un-specifies everything the repository already does,
-and the next feature list will not account for it.
+well as what comes next. A product spec that describes only the future silently
+un-specifies everything the repository already does, and the next feature list
+will not account for it. Built work keeps the milestone the concept gives it:
+whether it is built is its status, and a status lives only in
+`planning/index.md` (`Status: shipped`). Never add a milestone such as `Shipped`
+to the concept, and never move features between milestones to show what is
+built.
 
 Then run triage: delegate to `saboteur-oq-triage` against the artifact, present
 its "Resolved from evidence" proposals for confirmation and its "Needs your
@@ -344,6 +345,14 @@ candidates makes it a worse one.
 hand-patch a document to make a validator pass — an ID renumbered by hand to
 close a gap breaks every reference to it, and the cross-reference checks will
 find that later, in a worse place.
+
+An existing concept or product spec is a record. Follow the document
+structure's Existing apps rules: repair its form only, such as its path, its
+header fields, its heading format, and its open questions moved to
+`planning/questions.md`. Keep its requirements, its wording and its milestone
+scope as they stand. If it leaves out a milestone the concept sets, do not write
+requirements for it: that work arrives later, through a pitch and a requirements
+file.
 
 ---
 
