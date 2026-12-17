@@ -23,7 +23,7 @@ compatibility: >
     at the repair step; the report step is read-only.
 metadata:
     author: saboteur-labs
-    version: "1.3"
+    version: "1.4"
     context-budget: medium
     interfaces: cli, ide
 ---
@@ -161,6 +161,14 @@ requirement that no longer exists.
 Record the validator's output verbatim. Its failures are measurements. Your
 explanation of why a document fails is a hypothesis, and it belongs in a
 separate column of the report, marked as such.
+
+**Test what can be tested before you report.** For every likely cause you would
+otherwise call "not yet tested", run the read-only check that settles it:
+re-validate a copy in a scratch directory outside the repository with the
+suspected fix applied, read the whole file rather than a sample, or search the
+repository and its history. Report the result as measured. Leave a finding open
+only if settling it needs a write to the repository or the human's knowledge,
+and say what would settle it.
 
 ---
 
@@ -339,6 +347,10 @@ with the coverage cross-check above.
 Mark the features that already ship (`- Status: shipped`). The list's job here is to make the next
 run's Gate 2 a real choice, and a list that offers already-built features as
 candidates makes it a worse one.
+
+Decide what ships from the code and the commit history. A task list's boxes are
+a record and may never have been ticked, so they are not evidence that work is
+unbuilt.
 
 **An invalid artifact you did not write.** Route the repair through
 `saboteur-spec-manager` in edit mode with the validator output attached. Do not

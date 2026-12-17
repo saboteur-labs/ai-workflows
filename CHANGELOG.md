@@ -80,6 +80,16 @@ bottom, and open a new empty `[Unreleased]` block above it.
 
 ### Changed
 
+- `saboteur-onboard-pipeline` 1.4 — before the report, the skill runs the
+  read-only check that settles each likely cause (a scratch copy re-validated
+  outside the repository, the whole file read, the history searched), and
+  leaves a finding open only when settling it needs a write or the human's
+  knowledge. What ships is decided from the code and commit history, not a
+  task list's boxes. An onboarding report on creator-metadata had left four
+  checkable findings marked "not yet tested", and asked the owner whether two
+  built features shipped because the two task boxes it read were unticked
+  (all 23 are; the commits show both features built)
+
 - `saboteur-onboard-pipeline` 1.3 — a question or decision moved out of an
   existing document is tagged `Owner` with the date of the commit that first
   added it, found with `git log -S`, not the date of the onboarding run. An
