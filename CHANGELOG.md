@@ -80,6 +80,18 @@ bottom, and open a new empty `[Unreleased]` block above it.
 
 ### Changed
 
+- `saboteur-onboard-pipeline` 1.5 — a new Step 6 checks every tracked
+  document against the Saboteur document structure in the standards repository
+  (committed files only) and reports it as in place, a record that stays,
+  out of place (with the path the structure gives) or not placed. Moves are
+  proposed one by one in a migration order, since the structure's Existing
+  apps rules move an app feature by feature. The getwrite onboarding run
+  (2026-12-19) reported only rungs 1–3 and plumbing, as the skill then
+  required, and so left out 5 SpecKit folders (76 files), 1,474 files of
+  per-feature evidence under `specs/features/*/` (experiments, logs, results,
+  screenshots, scripts), `specs/concepts/`, six `docs/` subfolders and three
+  folders of other agents' instructions
+
 - `saboteur-onboard-pipeline` 1.4 — before the report, the skill runs the
   read-only check that settles each likely cause (a scratch copy re-validated
   outside the repository, the whole file read, the history searched), and
