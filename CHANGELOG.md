@@ -80,6 +80,18 @@ bottom, and open a new empty `[Unreleased]` block above it.
 
 ### Changed
 
+- `saboteur-onboard-pipeline` 1.6 — Step 6 also reads every current-truth
+  document whole (`docs/`, `planning/`, every `CLAUDE.md` and `AGENTS.md`,
+  root Markdown) and reports content its row of "What each document holds"
+  says it does not hold, with line counts and where it goes. Stubs and
+  duplicates are a group of their own, and nothing is called in place from
+  its path or a sample. The getwrite run under 1.5 (2026-12-20) placed files by
+  path only: it called `docs/user/` in place although 21 of its 51 files are
+  "This page moved" stubs, and proposed only a move for
+  `docs/features/home-network-sharing.md`, 62 of whose 269 lines are PR,
+  merge-commit, date and verification records. A pattern search for such lines
+  hits 84 of 162 current-truth documents (23 of them ADRs, where dates belong)
+
 - `saboteur-onboard-pipeline` 1.5 — a new Step 6 checks every tracked
   document against the Saboteur document structure in the standards repository
   (committed files only) and reports it as in place, a record that stays,

@@ -25,7 +25,7 @@ compatibility: >
     at the repair step; the report step is read-only.
 metadata:
     author: saboteur-labs
-    version: "1.5"
+    version: "1.6"
     context-budget: medium
     interfaces: cli, ide
 ---
@@ -256,20 +256,27 @@ it, ask me for its location. Only files the standards repository has committed
 are guidance, and `unsorted/` never is (`git -C <standards> ls-files`, minus
 `unsorted/`). Do not cite an untracked file or anything under `unsorted/`.
 
-**Read what places files:** the document structure's Layout, its "Quick
-reference: where does this go?" table and its Existing apps rules, and
+**Read what places files and what each one holds:** the document structure's
+Layout, its "What each document holds" table (both columns), its "Agent
+instruction files" rules, its "Quick reference: where does this go?" table and
+its Existing apps rules, and
 `project-structure/documents/spec-kit-migration.md` if the repository has
 SpecKit folders (`specs/NNN-name/`).
 
 **Sort every tracked file that is not source code or its configuration** into
-one of four groups:
+one of five groups:
 
-- **In place.** It is where the structure puts it.
+- **In place.** It is where the structure puts it, and for a current-truth
+  document, its content passed the check below. Never call a directory in place
+  from its path or from a sample of its files.
 - **A record that stays.** The Existing apps rules keep it as history, such as
   a shipped spec or an experiment log that refers to features by number. Say
   which rule keeps it.
 - **Out of place.** Give its path now, the path the structure gives it, and the
   rule or table row that says so.
+- **Stub or duplicate.** A page that only says where its content moved, or a
+  second document covering the same subject as another. Name the document that
+  holds the content.
 - **Not placed.** The structure says nothing about it. Each is a question for
   the human; do not guess a home for it.
 
@@ -281,6 +288,26 @@ Start from that count of tracked files by top two directories, then read enough
 of each group to place it. Report large trees as counts by pattern (for
 example, "213 experiment logs under `specs/features/*/experiments/`"), not file
 by file. Include untracked files that are not ignored, marked as untracked.
+
+**Check the content of every current-truth document,** whatever its path:
+everything under `docs/` and `planning/`, every `CLAUDE.md` and `AGENTS.md`,
+and the Markdown files at the repository root. Read each one whole, and compare
+it with its row of "What each document holds" (for an agent instruction file,
+with the Agent instruction files rules). For each file, report:
+
+- what it holds that its row says it does not hold, such as status or release
+  history, PR numbers and merge commits, verification results and who checked
+  what, design rationale, task lists, or open questions;
+- how many lines that is, and how long the file is;
+- where the structure puts that content, usually the record of the feature that
+  produced it.
+
+A search can find candidates (for example, lines naming PR numbers, commits,
+dates or feature and task numbers), but it is not the finding: a date belongs
+in an ADR, and a PR number can be a fair link. Read the lines before you count
+them. Where there are many documents, split the reading across read-only
+subagents by directory, give each the table row and the rules, and combine
+their reports; check one or two of their findings yourself before you report.
 
 This step is read-only, like the rest of the inventory.
 
@@ -314,9 +341,11 @@ The three checks, with what you found.
 
 ### Outside the structure
 
-The four groups from Step 6, each as a table of path or pattern, count, where
-the structure puts it, and the rule that says so. Put "Not placed" last, as
-numbered questions.
+The five groups from Step 6, each as a table of path or pattern, count, where
+the structure puts it, and the rule that says so. Then the content check, one
+row per current-truth document with content it should not hold: the file, its
+length, the kinds of content and their line counts, and where each goes. Put
+"Not placed" last, as numbered questions.
 
 ### Proposed repairs
 
@@ -440,6 +469,12 @@ current-truth documents (`docs/`, `planning/`, `CLAUDE.md`) are the ones
 updated to new paths and slugs. A SpecKit folder follows
 `spec-kit-migration.md`, including its entry in `planning/index.md`, written by
 `saboteur-spec-manager`.
+
+**Content moved out of a current-truth document.** Moving it is a form repair,
+one numbered repair per document. The content goes, in its own words, to the
+place the structure gives, usually the producing feature's `research/` or its
+spec's Outcome; the current-truth document keeps what its row says it holds and
+links to where the rest went. Remove a stub only once nothing links to it.
 
 ---
 
