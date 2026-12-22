@@ -774,6 +774,18 @@ function validateDocument(doc, schema, opts = {}) {
   const warnings = [];
   const ctx = { docPath: opts.docPath };
 
+  // A record brought in by onboarding is fixed as it stands (the document
+  // structure's Existing apps rules): its wording and its milestone grouping
+  // record what was approved then, and are never edited to fit a later
+  // format. So for a document whose `Onboarded` field is filled in, the checks
+  // on entry wording (`match:`) and on group headings (`values-from:`) warn
+  // instead of failing. Only a schema that declares the field honours it.
+  const onboarded = schema.sections.some((s) => s.fields.some((f) => f.label === 'Onboarded')) &&
+    Object.values(doc.sections).some((s) => s && s._fields && String(s._fields.Onboarded || '').trim());
+  const recordErrors = onboarded
+    ? { push: (m) => warnings.push(`${m} (a warning, not a failure: this record is onboarded and fixed as it stands)`) }
+    : errors;
+
   // Items: count, required fields, none-allowed handling.
   for (const item of schema.items) {
     const found = doc.items[item.name] || [];
@@ -842,7 +854,7 @@ function validateDocument(doc, schema, opts = {}) {
         if (!m) continue;
         checkValuesFrom(
           `section "${sec.name}": group heading "${line.trim()}"`,
-          m[1], sec.group.opts['values-from'], ctx, errors, warnings
+          m[1], sec.group.opts['values-from'], ctx, recordErrors, warnings
         );
       }
     }
@@ -916,7 +928,7 @@ function validateDocument(doc, schema, opts = {}) {
           for (const e of list) {
             if (e.id == null) continue;
             if (!re.test(e.text)) {
-              errors.push(
+              recordErrors.push(
                 `section "${sec.name}": entry ${prefixOf(sec)}-${e.id} does not match required ` +
                 `pattern /${sec.list.opts.match}/: "${truncate(e.text)}"`
               );

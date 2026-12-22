@@ -25,7 +25,7 @@ compatibility: >
     at the repair step; the report step is read-only.
 metadata:
     author: saboteur-labs
-    version: "1.7"
+    version: "1.8"
     context-budget: medium
     interfaces: cli, ide
 ---
@@ -482,9 +482,14 @@ An existing concept or product spec is a record. Follow the document
 structure's Existing apps rules: repair its form only, such as its path, its
 header fields, its heading format, and its open questions moved to
 `planning/questions.md`. Keep its requirements, its wording and its milestone
-scope as they stand. If it leaves out a milestone the concept sets, do not write
-requirements for it: that work arrives later, through a pitch and a requirements
-file.
+scope and grouping as they stand. Mark an existing product spec with an
+`Onboarded` header field giving the date and the rule it is kept under
+(`**Onboarded:** <date>, fixed as it stands (Existing apps)`). The validator then
+reports the spec's requirement wording and its group headings as warnings, not
+failures. Never rewrite a requirement or rename a group heading to pass. Each
+feature's milestone goes in its `planning/index.md` entry instead. If the spec
+leaves out a milestone the concept sets, do not write requirements for it: that
+milestone gets its milestone record when it is taken up.
 
 A question or decision moved out of an existing document keeps when it was
 first recorded: tag it `Owner` with the date of the commit that first added it

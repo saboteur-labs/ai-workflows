@@ -669,3 +669,57 @@ test('the no-path warning gives exit 2, while --json still exits 0 and lists the
   assert.equal(json.status, 0, json.stderr);
   assert.deepEqual(JSON.parse(json.stdout).tasks_without_paths, [2]);
 });
+
+// ── Onboarded records ────────────────────────────────────────────────────────
+
+const ONBOARDED_SCHEMA = [
+  'schema: t/1',
+  'section Header | required',
+  '  heading: # Product Spec: {title:text}',
+  '  field: Status | required | text',
+  '  field: Onboarded | optional | text',
+  'section Functional Requirements | required',
+  '  heading: ## Functional Requirements',
+  '  list: numbered | min:1 | id:FR-{n:int} | match:\\b(MUST\\|SHOULD\\|MAY)\\b',
+  '  group: milestone | heading:### {milestone:text} Requirements | values-from:milestones',
+].join('\n');
+
+const OLD_SPEC = (header) => [
+  '# Product Spec: X', '', '**Status:** Approved', header, '',
+  '## Functional Requirements', '', '### Shipped Requirements', '',
+  '1. FR-1: The app saves files.', '',
+].join('\n');
+
+test('an onboarded record\'s wording and grouping warn instead of failing', () => {
+  const root = productRepo();
+  const plain = validateAt(root, 'specs/product.md', ONBOARDED_SCHEMA, OLD_SPEC(''));
+  assert.equal(plain.errors.length, 2);
+  assert.match(plain.errors.join('\n'), /"Shipped" is not a current milestone/);
+  assert.match(plain.errors.join('\n'), /FR-1 does not match required pattern/);
+
+  const onboarded = validateAt(root, 'specs/product.md', ONBOARDED_SCHEMA,
+    OLD_SPEC('**Onboarded:** 2026-12-22, fixed as it stands (Existing apps)'));
+  assert.deepEqual(onboarded.errors, []);
+  assert.equal(onboarded.warnings.filter((w) => /fixed as it stands/.test(w)).length, 2);
+});
+
+test('an empty Onboarded field relaxes nothing', () => {
+  const root = productRepo();
+  const r = validateAt(root, 'specs/product.md', ONBOARDED_SCHEMA, OLD_SPEC('**Onboarded:**'));
+  assert.equal(r.errors.length, 2);
+});
+
+test('a schema that does not declare Onboarded ignores the field', () => {
+  const root = productRepo();
+  const schema = ONBOARDED_SCHEMA.replace('  field: Onboarded | optional | text\n', '');
+  const r = validateAt(root, 'specs/product.md', schema, OLD_SPEC('**Onboarded:** 2026-12-22'));
+  assert.equal(r.errors.length, 2);
+});
+
+test('onboarding still fails on duplicate IDs', () => {
+  const root = productRepo();
+  const schema = ONBOARDED_SCHEMA + '\n\ngraph\n  unique: FR.id';
+  const doc = OLD_SPEC('**Onboarded:** 2026-12-22') + '2. FR-1: The app MUST save twice.\n';
+  const r = validateAt(root, 'specs/product.md', schema, doc);
+  assert.ok(r.errors.some((e) => /FR-1|duplicate|unique/i.test(e)), r.errors.join('\n'));
+});
