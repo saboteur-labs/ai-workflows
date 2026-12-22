@@ -9,11 +9,10 @@ description: >
     somewhere other than `specs/`, or when a stale marker file from an aborted
     run is blocking writes. Triggers on "onboard this repo", "get this project
     ready for the pipeline", "why does saboteur-ship keep asking about the
-    product spec", "the ship pipeline is complaining about my specs", and
-    "check this repo against the ladder". It inventories the ladder, validates
-    every artifact it finds, checks where every other document belongs and
-    how long it is against the Saboteur document structure, reports every gap
-    with the evidence for it, and
+    product spec", and "check this repo against the ladder". It inventories the ladder, validates
+    every artifact it finds, checks every other document's place and length
+    against the Saboteur document structure, reports every gap with the
+    evidence for it, and
     repairs only what the human approves at a gate. It never invents product
     intent and never presents a reconstruction as a record.
 license: MIT
