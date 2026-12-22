@@ -23,8 +23,10 @@ nothing. **Record mode** writes, and only what the lead passed you.
 The lead gives you the path of the ai-workflows checkout as `<ai-workflows>`
 and of the standards repository as `<standards>`. If it did not give you
 `<ai-workflows>`, report that as a blocker; do not guess where it is.
-`<standards>/project-structure/documents/README.md` is the evidence for any
-question about where a document or file goes. Only the standards files the
+The document structure, the files in `<standards>/project-structure/documents/`,
+is the evidence for any question about where a document or file goes. Its
+`README.md` holds Layout and the quick reference and lists the file holding
+each other section; "What each document holds" is in `records.md`. Only the standards files the
 lead lists as guidance are guidance: the ones the standards repository has
 committed, outside `unsorted/`. Do not cite any other file in `<standards>` as
 evidence, and do not offer an option because a draft prefers it.

@@ -9,21 +9,23 @@ description: >
     somewhere other than `specs/`, or when a stale marker file from an aborted
     run is blocking writes. Triggers on "onboard this repo", "get this project
     ready for the pipeline", "why does saboteur-ship keep asking about the
-    product spec", "the ship pipeline is complaining about my specs", and
-    "check this repo against the ladder". It inventories the ladder, validates
-    every artifact it finds, reports every gap with the evidence for it, and
+    product spec", and "check this repo against the ladder". It inventories the ladder, validates
+    every artifact it finds, checks every other document's place and length
+    against the Saboteur document structure, reports every gap with the
+    evidence for it, and
     repairs only what the human approves at a gate. It never invents product
     intent and never presents a reconstruction as a record.
 license: MIT
 compatibility: >
     Requires the saboteur-ship pipeline: the `saboteur-spec-manager` and
     `saboteur-oq-triage` subagents, the `saboteur-*` spec skills, and
-    `tools/lib/check-outputs.js` from the ai-workflows repo. Designed for the
+    `tools/lib/check-outputs.js` from the ai-workflows repo, and the
+    saboteur-labs standards repo for the document structure. Designed for the
     Claude Code CLI. Read/write access to the target repository is needed only
     at the repair step; the report step is read-only.
 metadata:
     author: saboteur-labs
-    version: "1.4"
+    version: "1.7"
     context-budget: medium
     interfaces: cli, ide
 ---
@@ -238,7 +240,108 @@ Three mechanical checks, all cheap:
 
 ---
 
-## Step 6 — The report
+## Step 6 — Check the rest against the document structure
+
+The ladder is three files. A repository that predates the pipeline usually has
+many more documents that also fell out of place: SpecKit folders, specs and
+evidence in older layouts, docs that duplicate one another, instructions for
+other agent tools. The saboteur-labs document structure says where each of these
+belongs. Find every one and report it, so the human sees the whole migration,
+not only the part that blocks a run.
+
+**Locate the standards repository,** written `<standards>` below: a directory
+holding `project-structure/documents/README.md`. Look beside the ai-workflows
+checkout first, then search the directories you can read. If you cannot find
+it, ask me for its location. Only what the standards repository has merged to
+its default branch is guidance, and `unsorted/` never is. Check the checkout
+before you read it:
+
+1. `git -C <standards> fetch --quiet origin`. If that fails, for example
+   offline or without credentials, say so in the report and go on with the
+   local `origin/HEAD`.
+2. `git -C <standards> rev-parse HEAD origin/HEAD` prints the same commit
+   twice, and `git -C <standards> diff --quiet HEAD` exits 0.
+
+If either check fails, stop and tell me which, with the branch the checkout is
+on. Do not switch, pull or stash it yourself. Once it passes, the guidance is
+`git -C <standards> ls-files`, minus `unsorted/`. Do not cite an untracked file
+or anything under `unsorted/`.
+
+**Read what places files and what each one holds.** The document structure is
+the files in `<standards>/project-structure/documents/`; its `README.md` lists
+which file holds each section. Read:
+
+- in `README.md`: Layout, and "Quick reference: where does this go?";
+- in `records.md`: "What each document holds" (both columns);
+- in `docs.md`: "Agent instruction files";
+- in `repository.md`: "How long a document may grow", and "Existing apps";
+- `spec-kit-migration.md`, if the repository has SpecKit folders
+  (`specs/NNN-name/`).
+
+If a section is not in the file named here, find it through `README.md`'s list
+and name the file you used in the report.
+
+**Sort every tracked file that is not source code or its configuration** into
+one of five groups:
+
+- **In place.** It is where the structure puts it, and for a current-truth
+  document, its content passed the check below. Never call a directory in place
+  from its path or from a sample of its files.
+- **A record that stays.** The Existing apps rules keep it as history, such as
+  a shipped spec or an experiment log that refers to features by number. Say
+  which rule keeps it.
+- **Out of place.** Give its path now, the path the structure gives it, and the
+  rule or table row that says so.
+- **Stub or duplicate.** A page that only says where its content moved, or a
+  second document covering the same subject as another. Name the document that
+  holds the content.
+- **Not placed.** The structure says nothing about it. Each is a question for
+  the human; do not guess a home for it.
+
+```sh
+git ls-files | grep -v -e node_modules | awk -F/ '{print $1"/"$2}' | sort | uniq -c | sort -rn
+```
+
+Start from that count of tracked files by top two directories, then read enough
+of each group to place it. Report large trees as counts by pattern (for
+example, "213 experiment logs under `specs/features/*/experiments/`"), not file
+by file. Include untracked files that are not ignored, marked as untracked.
+
+**Check the content of every current-truth document,** whatever its path:
+everything under `docs/` and `planning/`, every `CLAUDE.md` and `AGENTS.md`,
+and the Markdown files at the repository root. Read each one whole, and compare
+it with its row of "What each document holds" (for an agent instruction file,
+with the Agent instruction files rules). For each file, report:
+
+- what it holds that its row says it does not hold, such as status or release
+  history, PR numbers and merge commits, verification results and who checked
+  what, design rationale, task lists, or open questions;
+- how many lines that is, and how long the file is;
+- where the structure puts that content, usually the record of the feature that
+  produced it.
+
+A search can find candidates (for example, lines naming PR numbers, commits,
+dates or feature and task numbers), but it is not the finding: a date belongs
+in an ADR, and a PR number can be a fair link. Read the lines before you count
+them. Where there are many documents, split the reading across read-only
+subagents by directory, give each the table row and the rules, and combine
+their reports; check one or two of their findings yourself before you report.
+
+**Check every document's length** against "How long a document may grow":
+count the words (`wc -w`) of every current-truth document and every record in
+`specs/` written for people, and report each one past its limit, with its
+count, its limit and whether the limit is hard or soft. List agent instruction
+files first, because they load in every session or whenever their package is
+touched. A record past its limit is fixed: report it, and propose no split. For
+a current-truth document past its limit, the repair is the one that section
+gives: first move out what its row says it does not hold (the content check
+above), then split what is still over.
+
+This step is read-only, like the rest of the inventory.
+
+---
+
+## Step 7 — The report
 
 Present one report covering everything. Structure it as:
 
@@ -264,6 +367,16 @@ resolutions if it is not.
 
 The three checks, with what you found.
 
+### Outside the structure
+
+The five groups from Step 6, each as a table of path or pattern, count, where
+the structure puts it, and the rule that says so. Then the content check, one
+row per current-truth document with content it should not hold: the file, its
+length, the kinds of content and their line counts, and where each goes. Then
+the length check, one row per document past its limit: the file, its word
+count, its limit, hard or soft, and the proposed repair or "fixed record". Put
+"Not placed" last, as numbered questions.
+
 ### Proposed repairs
 
 A numbered list. Each entry: what would change, which agent or skill does it,
@@ -274,6 +387,13 @@ need the most human input.
 Separate the ones you can do mechanically from the ones that need the human's
 own knowledge of what the product is for. Do not merge them into one list of
 "fixes" — the second kind is not a fix, it is an interview.
+
+Files outside the structure are not all moved at onboarding. The Existing apps
+rules move an existing app into the structure feature by feature. Propose a
+migration order instead: SpecKit folders first, then each feature's documents
+and evidence, then the docs. List each move as its own numbered repair, so the
+human can approve some now and leave the rest for the run that next touches
+that feature.
 
 ---
 
@@ -287,7 +407,7 @@ a file and stop.
 
 ---
 
-## Step 7 — Repair what was approved
+## Step 8 — Repair what was approved
 
 Work in the order below, and re-validate after every artifact.
 
@@ -372,9 +492,29 @@ first recorded: tag it `Owner` with the date of the commit that first added it
 the onboarding run. If git has no history for it, use the onboarding date and
 say so in its Impact or Evidence.
 
+**Files outside the structure.** Move only the ones the human approved, to the
+path the structure gives, with `git mv`, then update references as above.
+Follow the Existing apps rules: a moved record changes only in form, and
+current-truth documents (`docs/`, `planning/`, `CLAUDE.md`) are the ones
+updated to new paths and slugs. A SpecKit folder follows
+`spec-kit-migration.md`, including its entry in `planning/index.md`, written by
+`saboteur-spec-manager`.
+
+**Content moved out of a current-truth document.** Moving it is a form repair,
+one numbered repair per document. The content goes, in its own words, to the
+place the structure gives, usually the producing feature's `research/` or its
+spec's Outcome; the current-truth document keeps what its row says it holds and
+links to where the rest went. Remove a stub only once nothing links to it.
+
+**A document still past its length limit** after its content has moved out is
+split as "How long a document may grow" says, one numbered repair per
+document, instruction files first. Each part keeps its text in its own words;
+links to the old file are updated in the same repair. A record past its limit
+is not split.
+
 ---
 
-## Step 8 — Close out
+## Step 9 — Close out
 
 Report:
 
@@ -384,6 +524,8 @@ Report:
   now load-bearing for every future run
 - Which rungs the repository now stands at, and what the next `/saboteur-ship`
   run will therefore do
+- What is still outside the structure, by count, and the migration order left
+  to follow
 
 Then say what remains unverified. Onboarding proves that documents exist and
 conform. It does not prove they are true. A reconstructed product spec that
@@ -402,8 +544,8 @@ Offer the next step: `/saboteur-ship <the next feature>`.
 - **It does not backfill rungs 4 to 7** unless asked. See "The ladder" above.
 - **It does not audit `sab.follow-up-work/1` documents.** Deferred-work records
   are produced by `implement-feature`; their absence does not block a run.
-- **It does not touch repository conventions beyond the pipeline's needs** —
-  licensing, `package.json` metadata, and the rest of the saboteur-labs project
-  standards are a separate concern.
+- **It does not apply standards other than the document structure.** Code
+  layout, stacks, licensing and `package.json` metadata are a separate concern.
+  Where documents belong is not: Step 6 checks it.
 - **It does not decide what the product is.** Where the record is missing, it
   asks.

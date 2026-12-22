@@ -80,6 +80,55 @@ bottom, and open a new empty `[Unreleased]` block above it.
 
 ### Changed
 
+- `pipeline/skills/saboteur-ship/SKILL.md` — Stage 0 takes guidance only from
+  what the standards repository has merged to its default branch: it fetches,
+  then stops if the checkout's `HEAD` is not `origin/HEAD` or tracked files
+  have changes, and never switches the checkout itself. `git ls-files` lists
+  whatever branch is checked out, and on 2026-12-20 the standards checkout was
+  on the unmerged `document-length-limits` branch with uncommitted changes
+
+- `pipeline/skills/saboteur-ship/SKILL.md`,
+  `pipeline/agents/specs-tasks/saboteur-spec-manager.md`,
+  `pipeline/agents/specs-tasks/saboteur-oq-triage.md` and
+  `pipeline/agents/maintenance-upkeep/saboteur-scribe.md` — name the document
+  structure as the files in `project-structure/documents/`, not its
+  `README.md` alone. Standards PR #5 split that README (9,610 words) into
+  files under its own 3,000-word limit: "What each document holds" is now in
+  `records.md` and "Agent instruction files" in `docs.md`. The scribe also
+  reads the instruction-file length limit in `repository.md`
+
+- `saboteur-onboard-pipeline` 1.7 — the same default-branch check before Step
+  6 reads the standards, and Step 6 names the file each section is now in.
+  Step 6 also counts the words of every current-truth document and every
+  record in `specs/`, and reports each past its limit in "How long a document
+  may grow", instruction files first; a record past its limit is reported,
+  not split. Step 8 splits a current-truth document still over once its
+  content has moved out
+
+- `saboteur-onboard-pipeline` 1.6 — Step 6 also reads every current-truth
+  document whole (`docs/`, `planning/`, every `CLAUDE.md` and `AGENTS.md`,
+  root Markdown) and reports content its row of "What each document holds"
+  says it does not hold, with line counts and where it goes. Stubs and
+  duplicates are a group of their own, and nothing is called in place from
+  its path or a sample. The getwrite run under 1.5 (2026-12-20) placed files by
+  path only: it called `docs/user/` in place although 21 of its 51 files are
+  "This page moved" stubs, and proposed only a move for
+  `docs/features/home-network-sharing.md`, 62 of whose 269 lines are PR,
+  merge-commit, date and verification records. A pattern search for such lines
+  hits 84 of 162 current-truth documents (23 of them ADRs, where dates belong)
+
+- `saboteur-onboard-pipeline` 1.5 — a new Step 6 checks every tracked
+  document against the Saboteur document structure in the standards repository
+  (committed files only) and reports it as in place, a record that stays,
+  out of place (with the path the structure gives) or not placed. Moves are
+  proposed one by one in a migration order, since the structure's Existing
+  apps rules move an app feature by feature. The getwrite onboarding run
+  (2026-12-19) reported only rungs 1–3 and plumbing, as the skill then
+  required, and so left out 5 SpecKit folders (76 files), 1,474 files of
+  per-feature evidence under `specs/features/*/` (experiments, logs, results,
+  screenshots, scripts), `specs/concepts/`, six `docs/` subfolders and three
+  folders of other agents' instructions
+
 - `saboteur-onboard-pipeline` 1.4 — before the report, the skill runs the
   read-only check that settles each likely cause (a scratch copy re-validated
   outside the repository, the whole file read, the history searched), and

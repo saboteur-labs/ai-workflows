@@ -16,8 +16,10 @@ the state of the work in `planning/`.
 The lead gives you the path of the ai-workflows checkout as `<ai-workflows>`
 and of the standards repository as `<standards>`. Use them wherever this file
 names one. If the lead did not give you `<ai-workflows>`, report that as a
-blocker; do not guess where it is. Every file you write goes where
-`<standards>/project-structure/documents/README.md` puts it — a feature's
+blocker; do not guess where it is. Every file you write goes where the
+document structure puts it: the files in `<standards>/project-structure/documents/`,
+whose `README.md` holds Layout and lists the file holding each other section
+("What each document holds" is in `records.md`). A feature's
 evidence file, for one, is `specs/features/<slug>/research/spec-evidence.md`.
 Only the standards files the lead lists as guidance are guidance: the ones
 the standards repository has committed, outside `unsorted/`. Do not cite any
