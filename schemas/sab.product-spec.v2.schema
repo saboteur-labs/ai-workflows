@@ -19,6 +19,11 @@ section Header | required
   field: Status | required | enum:Draft,In review,Approved
   field: Source concept | required | text
   field: Decisions | required | text
+  # Filled in only by onboarding, for a product spec that predates the
+  # document structure: the date it was onboarded and the rule it is kept
+  # under. Such a spec is fixed as it stands, so its entry wording and
+  # milestone grouping are reported as warnings, not failures.
+  field: Onboarded | optional | text
 section Overview | required
   heading: ## Overview
 section Goals | required

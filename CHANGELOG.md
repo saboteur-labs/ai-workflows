@@ -80,6 +80,22 @@ bottom, and open a new empty `[Unreleased]` block above it.
 
 ### Changed
 
+- `tools/lib/check-outputs.js` and `schemas/sab.product-spec.v2.schema` — a
+  product spec with an `Onboarded` header field is fixed as it stands, so its
+  requirement wording (`match:`) and its milestone group headings
+  (`values-from:`) are reported as warnings, not failures. Duplicate IDs and
+  every other check still fail. GetWrite's onboarding run (2026-12-22) found
+  its spec, which groups requirements as Shipped, In Progress, Next and Later,
+  failing on all four group headings and on FR-230, which has no MUST, SHOULD
+  or MAY; the run proposed renaming the headings and mapping all 265
+  requirements to milestones, or editing the record's wording. A scratch copy
+  with the new field passes with 6 warnings. Tests in `check-outputs.test.js`
+
+- `saboteur-onboard-pipeline` 1.8 — marks an existing product spec
+  `Onboarded` when it repairs its form, and never rewrites a requirement or
+  renames a group heading to pass validation; each feature's milestone goes in
+  `planning/index.md`
+
 - `pipeline/skills/saboteur-ship/SKILL.md` — Stage 0 takes guidance only from
   what the standards repository has merged to its default branch: it fetches,
   then stops if the checkout's `HEAD` is not `origin/HEAD` or tracked files
