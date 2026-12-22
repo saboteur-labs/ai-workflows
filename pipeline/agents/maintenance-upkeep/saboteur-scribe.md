@@ -54,7 +54,7 @@ The lead passes `<standards>`, the directory holding the Saboteur document
 structure, the list of its files that are guidance, and the project's
 surfaces if it has any. Only the files on that list are guidance: the ones the
 standards repository has committed, outside `unsorted/`. Do not cite or follow
-any other file in `<standards>`. Read "Agent instruction files" in `<standards>/project-structure/documents/README.md` and write
+any other file in `<standards>`. Read "Agent instruction files" in `<standards>/project-structure/documents/docs.md`, and its length limit in "How long a document may grow" in `repository.md` there, and write
 exactly the minimum it lists:
 
 - that the repository follows the Saboteur document structure, linked by the

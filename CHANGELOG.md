@@ -80,6 +80,31 @@ bottom, and open a new empty `[Unreleased]` block above it.
 
 ### Changed
 
+- `pipeline/skills/saboteur-ship/SKILL.md` — Stage 0 takes guidance only from
+  what the standards repository has merged to its default branch: it fetches,
+  then stops if the checkout's `HEAD` is not `origin/HEAD` or tracked files
+  have changes, and never switches the checkout itself. `git ls-files` lists
+  whatever branch is checked out, and on 2026-12-20 the standards checkout was
+  on the unmerged `document-length-limits` branch with uncommitted changes
+
+- `pipeline/skills/saboteur-ship/SKILL.md`,
+  `pipeline/agents/specs-tasks/saboteur-spec-manager.md`,
+  `pipeline/agents/specs-tasks/saboteur-oq-triage.md` and
+  `pipeline/agents/maintenance-upkeep/saboteur-scribe.md` — name the document
+  structure as the files in `project-structure/documents/`, not its
+  `README.md` alone. Standards PR #5 split that README (9,610 words) into
+  files under its own 3,000-word limit: "What each document holds" is now in
+  `records.md` and "Agent instruction files" in `docs.md`. The scribe also
+  reads the instruction-file length limit in `repository.md`
+
+- `saboteur-onboard-pipeline` 1.7 — the same default-branch check before Step
+  6 reads the standards, and Step 6 names the file each section is now in.
+  Step 6 also counts the words of every current-truth document and every
+  record in `specs/`, and reports each past its limit in "How long a document
+  may grow", instruction files first; a record past its limit is reported,
+  not split. Step 8 splits a current-truth document still over once its
+  content has moved out
+
 - `saboteur-onboard-pipeline` 1.6 — Step 6 also reads every current-truth
   document whole (`docs/`, `planning/`, every `CLAUDE.md` and `AGENTS.md`,
   root Markdown) and reports content its row of "What each document holds"

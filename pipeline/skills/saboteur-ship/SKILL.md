@@ -82,8 +82,10 @@ Gate 0, before delegating anything: either write this run's artifacts to
 these paths and note the split, or widen the hook. Do not adopt the repo's
 convention and discover the block at the first write.
 
-Every other document's place comes from the Saboteur document structure,
-`<standards>/project-structure/documents/README.md`. Before raising a question
+Every other document's place comes from the Saboteur document structure, the
+files in `<standards>/project-structure/documents/`: Layout and the quick
+reference are in its `README.md`, which lists the file holding each other
+section, and "What each document holds" is in `records.md`. Before raising a question
 about where something goes, read the structure's answer; if it has one, it is
 not a question.
 
@@ -262,8 +264,18 @@ Rules for everything demo mode says:
   Look beside the ai-workflows checkout first, then search the directories you
   can read.
 
-Only what the standards repository has committed is guidance, and `unsorted/`
-never is, committed or not. Work out that list once
+Only what the standards repository has merged to its default branch is
+guidance, and `unsorted/` never is, committed or not. Check the checkout first:
+
+1. `git -C <standards> fetch --quiet origin`. If that fails, for example
+   offline or without credentials, say so in the run plan and go on with the
+   local `origin/HEAD`.
+2. `git -C <standards> rev-parse HEAD origin/HEAD` prints the same commit
+   twice, and `git -C <standards> diff --quiet HEAD` exits 0.
+
+If either check fails, stop and tell me which, with the branch the checkout is
+on. Do not switch, pull or stash it yourself: a branch in progress there would
+otherwise become guidance. Once it passes, work out the list once
 (`git -C <standards> ls-files`, minus `unsorted/`), show it in the run plan,
 and pass it with `<standards>` in every delegation; the agents read nothing
 else there as guidance. Do not cite an untracked file or anything under

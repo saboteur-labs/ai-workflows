@@ -11,8 +11,9 @@ description: >
     ready for the pipeline", "why does saboteur-ship keep asking about the
     product spec", "the ship pipeline is complaining about my specs", and
     "check this repo against the ladder". It inventories the ladder, validates
-    every artifact it finds, checks where every other document belongs against
-    the Saboteur document structure, reports every gap with the evidence for it, and
+    every artifact it finds, checks where every other document belongs and
+    how long it is against the Saboteur document structure, reports every gap
+    with the evidence for it, and
     repairs only what the human approves at a gate. It never invents product
     intent and never presents a reconstruction as a record.
 license: MIT
@@ -25,7 +26,7 @@ compatibility: >
     at the repair step; the report step is read-only.
 metadata:
     author: saboteur-labs
-    version: "1.6"
+    version: "1.7"
     context-budget: medium
     interfaces: cli, ide
 ---
@@ -252,16 +253,34 @@ not only the part that blocks a run.
 **Locate the standards repository,** written `<standards>` below: a directory
 holding `project-structure/documents/README.md`. Look beside the ai-workflows
 checkout first, then search the directories you can read. If you cannot find
-it, ask me for its location. Only files the standards repository has committed
-are guidance, and `unsorted/` never is (`git -C <standards> ls-files`, minus
-`unsorted/`). Do not cite an untracked file or anything under `unsorted/`.
+it, ask me for its location. Only what the standards repository has merged to
+its default branch is guidance, and `unsorted/` never is. Check the checkout
+before you read it:
 
-**Read what places files and what each one holds:** the document structure's
-Layout, its "What each document holds" table (both columns), its "Agent
-instruction files" rules, its "Quick reference: where does this go?" table and
-its Existing apps rules, and
-`project-structure/documents/spec-kit-migration.md` if the repository has
-SpecKit folders (`specs/NNN-name/`).
+1. `git -C <standards> fetch --quiet origin`. If that fails, for example
+   offline or without credentials, say so in the report and go on with the
+   local `origin/HEAD`.
+2. `git -C <standards> rev-parse HEAD origin/HEAD` prints the same commit
+   twice, and `git -C <standards> diff --quiet HEAD` exits 0.
+
+If either check fails, stop and tell me which, with the branch the checkout is
+on. Do not switch, pull or stash it yourself. Once it passes, the guidance is
+`git -C <standards> ls-files`, minus `unsorted/`. Do not cite an untracked file
+or anything under `unsorted/`.
+
+**Read what places files and what each one holds.** The document structure is
+the files in `<standards>/project-structure/documents/`; its `README.md` lists
+which file holds each section. Read:
+
+- in `README.md`: Layout, and "Quick reference: where does this go?";
+- in `records.md`: "What each document holds" (both columns);
+- in `docs.md`: "Agent instruction files";
+- in `repository.md`: "How long a document may grow", and "Existing apps";
+- `spec-kit-migration.md`, if the repository has SpecKit folders
+  (`specs/NNN-name/`).
+
+If a section is not in the file named here, find it through `README.md`'s list
+and name the file you used in the report.
 
 **Sort every tracked file that is not source code or its configuration** into
 one of five groups:
@@ -309,6 +328,16 @@ them. Where there are many documents, split the reading across read-only
 subagents by directory, give each the table row and the rules, and combine
 their reports; check one or two of their findings yourself before you report.
 
+**Check every document's length** against "How long a document may grow":
+count the words (`wc -w`) of every current-truth document and every record in
+`specs/` written for people, and report each one past its limit, with its
+count, its limit and whether the limit is hard or soft. List agent instruction
+files first, because they load in every session or whenever their package is
+touched. A record past its limit is fixed: report it, and propose no split. For
+a current-truth document past its limit, the repair is the one that section
+gives: first move out what its row says it does not hold (the content check
+above), then split what is still over.
+
 This step is read-only, like the rest of the inventory.
 
 ---
@@ -344,7 +373,9 @@ The three checks, with what you found.
 The five groups from Step 6, each as a table of path or pattern, count, where
 the structure puts it, and the rule that says so. Then the content check, one
 row per current-truth document with content it should not hold: the file, its
-length, the kinds of content and their line counts, and where each goes. Put
+length, the kinds of content and their line counts, and where each goes. Then
+the length check, one row per document past its limit: the file, its word
+count, its limit, hard or soft, and the proposed repair or "fixed record". Put
 "Not placed" last, as numbered questions.
 
 ### Proposed repairs
@@ -475,6 +506,12 @@ one numbered repair per document. The content goes, in its own words, to the
 place the structure gives, usually the producing feature's `research/` or its
 spec's Outcome; the current-truth document keeps what its row says it holds and
 links to where the rest went. Remove a stub only once nothing links to it.
+
+**A document still past its length limit** after its content has moved out is
+split as "How long a document may grow" says, one numbered repair per
+document, instruction files first. Each part keeps its text in its own words;
+links to the old file are updated in the same repair. A record past its limit
+is not split.
 
 ---
 
