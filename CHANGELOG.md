@@ -14,6 +14,16 @@ bottom, and open a new empty `[Unreleased]` block above it.
 
 ### Added
 
+- `skills/coding/iterate-cad/` — iterate on a code-CAD model (build123d, or raw
+  OCP) one checked change at a time: change, gate, look, fit, plate, and record
+  the printed result in a dated hardware record. Ships `scripts/render.py`,
+  which draws a project's scenes to a PNG sheet with numpy and Pillow (shared
+  scale and scale bar, B-rep edges, section cuts with cut faces in orange), so
+  the agent looks at what it changed. Its output is pixel-identical to the
+  renderer it was taken from in shintai-os on three test scenes.
+  `references/scaffold.md` lays out a new project from that one; its
+  baseline regression gate for original designs is marked as not yet built
+
 - `tools/lib/validate-rung.js` — validates one saboteur-ship rung in one fixed
   command: the named document at its schema's `output-path:`, then
   `planning/questions.md`, `specs/product.decisions.md` and the index's

@@ -32,6 +32,7 @@ New skill? Use [`../templates/skill-template.md`](../templates/skill-template.md
 | [`coding/implement-feature-minimal/`](./coding/implement-feature-minimal/) | low    | Low-context variant of implement-feature                      |
 | [`coding/debug-issue/`](./coding/debug-issue/)                             | low    | Systematically diagnose and fix a bug or unexpected behaviour |
 | [`coding/debug-issue-minimal/`](./coding/debug-issue-minimal/)             | low    | Low-context variant of debug-issue                            |
+| [`coding/iterate-cad/`](./coding/iterate-cad/)                             | low    | Iterate on a code-CAD model one checked change at a time: gate, render to PNG (sections included), fit, plate, record the print; ships `render.py` and a project scaffold |
 
 ## planning/
 
